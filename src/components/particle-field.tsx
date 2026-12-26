@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef } from "react";
-import { PARTICLE_COLORS } from "@/lib/particle-colors";
+import { anyColorIndex, readParticleColors } from "@/lib/particle-colors";
 
 type Particle = {
   x: number;
@@ -11,7 +11,7 @@ type Particle = {
   pushX: number;
   pushY: number;
   radius: number;
-  color: string;
+  color: number;
   phase: number;
 };
 
@@ -34,13 +34,13 @@ function createParticle(width: number, height: number): Particle {
     pushX: 0,
     pushY: 0,
     radius: 0.8 + Math.random() ** 2 * 1.9,
-    color: PARTICLE_COLORS[Math.floor(Math.random() * PARTICLE_COLORS.length)],
+    color: anyColorIndex(),
     phase: Math.random() * Math.PI * 2,
   };
 }
 
-/** Loose dots that float behind the page and drift away from the pointer. */
-export function ParticleField() {
+/** Loose dots that float behind one section and drift away from the pointer. */
+export function ParticleField({ sectionIndex }: { sectionIndex: number }) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
 
   useEffect(() => {
@@ -50,6 +50,7 @@ export function ParticleField() {
 
     const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
     const pointer = { x: -9999, y: -9999 };
+    const colors = readParticleColors(canvas);
     let particles: Particle[] = [];
     let width = 0;
     let height = 0;
@@ -62,6 +63,12 @@ export function ParticleField() {
       const delta = still ? 0 : Math.min((now - last) / 1000, 0.05);
       last = now;
       const position = scroller?.scrollTop ?? 0;
+      const isOffScreen = Math.abs(position / height - sectionIndex) >= 1;
+      if (isOffScreen && !still) {
+        scrolled = position;
+        frame = requestAnimationFrame(draw);
+        return;
+      }
       const scrollShift = (position - scrolled) * SCROLL_FOLLOW;
       scrolled = position;
 
@@ -79,7 +86,7 @@ export function ParticleField() {
         particle.pushY += ((awayY / distance) * strength - particle.pushY) * settle;
 
         context.globalAlpha = 0.6 + Math.sin(now / 1400 + particle.phase) * 0.25;
-        context.fillStyle = particle.color;
+        context.fillStyle = colors[particle.color];
         context.beginPath();
         context.arc(
           particle.x + particle.pushX,
@@ -95,8 +102,8 @@ export function ParticleField() {
 
     const resize = () => {
       const ratio = Math.min(devicePixelRatio, 2);
-      width = innerWidth;
-      height = innerHeight;
+      width = canvas.clientWidth;
+      height = canvas.clientHeight;
       canvas.width = Math.round(width * ratio);
       canvas.height = Math.round(height * ratio);
       context.setTransform(ratio, 0, 0, ratio, 0, 0);
@@ -131,13 +138,13 @@ export function ParticleField() {
       removeEventListener("pointermove", onPointerMove);
       document.documentElement.removeEventListener("pointerleave", onPointerLeave);
     };
-  }, []);
+  }, [sectionIndex]);
 
   return (
     <canvas
       ref={canvasRef}
       aria-hidden="true"
-      className="pointer-events-none fixed inset-0 z-0 h-lvh w-full"
+      className="pointer-events-none absolute inset-0 -z-1 h-full w-full"
     />
   );
 }

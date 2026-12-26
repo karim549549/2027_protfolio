@@ -2,10 +2,17 @@
 
 import Lenis from "lenis";
 import "lenis/dist/lenis.css";
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
+import { ParticleField } from "./particle-field";
 import { SectionTrail } from "./section-trail";
 
-export type Section = { id: string; label: string };
+export type Section = {
+  id: string;
+  label: string;
+  /** Dark type on a light ground, instead of the other way round. */
+  light?: boolean;
+  content: ReactNode;
+};
 
 const NEXT_KEYS = ["ArrowRight", "ArrowDown", "PageDown", " "];
 const PREVIOUS_KEYS = ["ArrowLeft", "ArrowUp", "PageUp"];
@@ -14,15 +21,18 @@ const WHEEL_QUIET_MS = 90;
 const MOVE_ON_AFTER = 0.06;
 
 /**
- * Stacks one full-screen panel per section. The mouse wheel, trackpad and
- * keyboard always come to rest on a panel. Touch screens use native swiping.
+ * Puts each section on one face of a wheel that turns as the page scrolls. The
+ * wheel stays pinned to the screen; empty stops behind it give the scroll its
+ * length. The mouse wheel, trackpad and keyboard always come to rest on a
+ * section. Touch screens use native swiping.
  */
 export function SectionScroller({
   sections,
   children,
 }: {
   sections: Section[];
-  children: ReactNode;
+  /** Stays in place over every section. */
+  children?: ReactNode;
 }) {
   const scrollerRef = useRef<HTMLDivElement>(null);
   const [current, setCurrent] = useState(0);
@@ -37,11 +47,17 @@ export function SectionScroller({
       wrapper: scroller,
       content,
       wheelMultiplier: 1.6,
-      lerp: 0.17,
+      lerp: 0.13,
       allowNestedScroll: true,
       anchors: true,
       autoRaf: true,
     });
+
+    const faces = [...content.querySelectorAll<HTMLElement>(".panel")];
+    const turnWheel = () => {
+      const position = scroller.scrollTop / scroller.clientHeight;
+      faces.forEach((face, index) => face.style.setProperty("--offset", `${index - position}`));
+    };
 
     let height = scroller.clientHeight;
     let resting = 0;
@@ -49,6 +65,7 @@ export function SectionScroller({
       lenis.scrollTo(Math.min(Math.max(index, 0), count - 1) * height, { immediate });
 
     const trackSection = () => {
+      turnWheel();
       // While the window is resizing, the old position means nothing.
       if (scroller.clientHeight !== height) return;
       resting = Math.round(scroller.scrollTop / height);
@@ -89,10 +106,9 @@ export function SectionScroller({
     };
     addEventListener("keydown", onKeyDown);
 
-    // Tabbing to a link in another panel scrolls only far enough to show the link.
-    const panels = [...content.children];
+    // Tabbing to a link on another face has to turn the wheel to it.
     const onFocusIn = (event: FocusEvent) => {
-      const index = panels.findIndex((panel) => panel.contains(event.target as Node));
+      const index = faces.findIndex((face) => face.contains(event.target as Node));
       if (index !== -1) goTo(index);
     };
     content.addEventListener("focusin", onFocusIn);
@@ -119,7 +135,31 @@ export function SectionScroller({
   }, [count]);
 
   return (
-    <div ref={scrollerRef} id="scroller" className="scroller">
+    <div ref={scrollerRef} id="scroller" className="scroller" data-section={sections[current].id}>
+      <main className="wheel-track" style={{ "--count": count } as CSSProperties}>
+        {sections.map((section, index) => (
+          <div
+            key={section.id}
+            id={section.id}
+            className="wheel-stop"
+            style={{ "--index": index } as CSSProperties}
+          />
+        ))}
+        <div className="wheel">
+          {sections.map((section, index) => (
+            <section
+              key={section.id}
+              aria-label={section.label}
+              className={`panel ${section.light ? "light" : ""}`}
+              style={{ "--offset": index } as CSSProperties}
+            >
+              <ParticleField sectionIndex={index} />
+              {section.content}
+            </section>
+          ))}
+        </div>
+      </main>
+      <div className={`overlay ${sections[current].light ? "light" : ""}`}>
       {children}
       <nav aria-label="Sections" className="section-rail">
         <SectionTrail count={count} />
@@ -150,6 +190,7 @@ export function SectionScroller({
           {sections[current].label}
         </p>
       </nav>
+      </div>
     </div>
   );
 }

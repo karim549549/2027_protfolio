@@ -7,6 +7,7 @@
   --color-line: #33322f;
   --color-faience: #22c3b6;
   --color-sand: #f6dfae;
+  --color-carnelian: #ef5a34;
   --font-display: var(--font-sofia-condensed), "Arial Narrow", sans-serif;
   --font-sans: var(--font-sofia), system-ui, sans-serif;
 }
@@ -34,13 +35,75 @@ body {
   scrollbar-width: none;
 }
 
-/* Each panel fills the screen and carries the timeline its contents animate on. */
-.panel {
+/* Swaps every colour, so anything inside reads dark on light. */
+.light {
+  --color-ground: #f7f3ea;
+  --color-paper: #12110f;
+  --color-muted: #5f5b52;
+  --color-line: #d8d2c4;
+  --color-faience: #0c8a80;
+  --color-sand: #c98a12;
+  --color-carnelian: #d9431c;
+}
+
+.wheel-track {
   position: relative;
-  display: flex;
+  height: calc(var(--count) * 100svh);
+}
+
+.wheel-stop {
+  position: absolute;
+  top: calc(var(--index) * 100svh);
+  width: 100%;
   height: 100svh;
+}
+
+.wheel {
+  position: sticky;
+  top: 0;
+  height: 100svh;
+  overflow: hidden;
+  perspective: 150svh;
+}
+
+/*
+ * One face of a six-sided wheel. `--offset` counts sections from the one in
+ * front, and 86.6svh is how far the wheel's axle sits behind the screen.
+ */
+.panel {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  display: flex;
   overflow: hidden auto;
-  view-timeline: --panel block;
+  background: var(--color-ground);
+  color: var(--color-paper);
+  backface-visibility: hidden;
+  transform: translateZ(-86.6svh) rotateX(calc(var(--offset) * -60deg)) translateZ(86.6svh);
+}
+
+/* Faces darken as they turn away from the light. */
+.panel::after {
+  position: absolute;
+  inset: 0;
+  background: #000;
+  content: "";
+  opacity: calc(max(var(--offset), -1 * var(--offset)) * 0.7);
+  pointer-events: none;
+}
+
+.overlay {
+  color: var(--color-paper);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .panel {
+    transform: translateY(calc(var(--offset) * 100%));
+  }
+
+  .panel::after {
+    display: none;
+  }
 }
 
 @media (pointer: coarse) {
@@ -48,7 +111,7 @@ body {
     scroll-snap-type: y mandatory;
   }
 
-  .panel {
+  .wheel-stop {
     scroll-snap-align: start;
     scroll-snap-stop: always;
   }
@@ -57,13 +120,15 @@ body {
 /* Runs down the right edge. Only the current section's particles and name show. */
 .section-rail {
   position: fixed;
-  inset: 8svh 0 8svh auto;
+  inset: 5rem 0 5rem auto;
   z-index: 10;
   width: 2.75rem;
 }
 
 .section-trail {
   position: absolute;
+  z-index: 1;
+  pointer-events: none;
   inset-block: 0;
   right: -10px;
   height: 100%;
@@ -112,7 +177,12 @@ body {
     padding-right: 5.25rem;
   }
 
+  /* The backing keeps the name and particles clear of whatever is behind them. */
   .section-name {
+    margin-right: -4.75rem;
+    padding: 0.85rem 4.75rem 0.85rem 1.1rem;
+    border-radius: 999px;
+    background: var(--color-ground);
     clip-path: inset(0 0 0 100%);
     opacity: 0;
     transition:
@@ -182,7 +252,7 @@ body {
 }
 
 .project-list > li {
-  flex: 0 0 min(88%, (100svh - 14rem) * 16 / 9);
+  flex: 0 0 min(88%, (100svh - 15rem) * 16 / 9);
   scroll-snap-align: start;
 }
 
@@ -202,7 +272,7 @@ body {
 
   /* Two rows of 16:9 thumbnails, never taller than the screen. */
   .project-section {
-    max-width: calc((100svh - 21.5rem) / 2 * 16 / 9 * 3 + 3rem);
+    max-width: calc((100svh - 20.75rem) / 2 * 16 / 9 * 3 + 3rem);
   }
 }
 
@@ -245,9 +315,138 @@ body {
   color: var(--color-faience);
 }
 
+/* Always in reach, whatever the section. */
+.contact-buttons {
+  position: fixed;
+  bottom: 1.25rem;
+  left: 1.5rem;
+  z-index: 11;
+  display: flex;
+  gap: 0.5rem;
+}
+
+.contact-button {
+  display: block;
+  padding: 0.55rem 1rem;
+  border: 2px solid var(--color-paper);
+  border-radius: 999px;
+  background: var(--color-ground);
+  font-weight: 700;
+  line-height: 1.3;
+  white-space: nowrap;
+  transition:
+    background-color 160ms,
+    border-color 160ms,
+    color 160ms;
+}
+
+.contact-button-main,
+.contact-button:hover {
+  background: var(--color-paper);
+  color: var(--color-ground);
+}
+
+.contact-button-main:hover {
+  border-color: var(--color-faience);
+  background: var(--color-faience);
+}
+
+.account-links {
+  position: absolute;
+  bottom: 5.25rem;
+  left: 1.5rem;
+  display: flex;
+  gap: 1.5rem;
+  font-weight: 600;
+}
+
+@media (width >= 48rem) {
+  .contact-buttons {
+    left: 3rem;
+  }
+
+  .account-links {
+    right: 3rem;
+    bottom: 1.9rem;
+    left: auto;
+  }
+}
+
+.poster {
+  position: absolute;
+  inset: 1rem 3.25rem 8.25rem 1.25rem;
+  font-family: var(--font-display);
+  font-weight: 900;
+}
+
+@media (width >= 48rem) {
+  .poster {
+    inset: 1rem 1rem 5.5rem;
+  }
+}
+
+.poster-sheet {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  height: 100%;
+  perspective: 900px;
+}
+
+.poster-sheet-tall {
+  display: none;
+}
+
+@media (aspect-ratio < 1) {
+  .poster-sheet-wide {
+    display: none;
+  }
+
+  .poster-sheet-tall {
+    display: flex;
+  }
+}
+
+.poster-row {
+  flex: var(--weight) 1 0;
+  width: 100%;
+  min-height: 0;
+  overflow: visible;
+  fill: var(--color-paper);
+}
+
+.poster-wide {
+  font-family: var(--font-sans);
+}
+
+.poster-outline {
+  fill: var(--color-ground);
+  stroke: var(--color-paper);
+  stroke-width: 4px;
+  paint-order: stroke fill;
+}
+
+.poster-outline text {
+  vector-effect: non-scaling-stroke;
+}
+
+.poster-band {
+  background: var(--color-faience);
+  fill: var(--color-ground);
+}
+
+.poster-block-side {
+  fill: var(--color-carnelian);
+}
+
+.poster-stripes text {
+  fill: url("#poster-stripes");
+}
+
+/* Letters stand up from lying flat. */
 @keyframes rise {
   from {
-    transform: translateY(110%) rotate(6deg);
+    transform: perspective(3em) translateY(45%) rotateX(-100deg);
   }
 }
 
@@ -258,21 +457,63 @@ body {
 }
 
 @media (prefers-reduced-motion: no-preference) {
+  .letter {
+    transform-origin: bottom;
+  }
+
   .rise-on-load .letter {
-    animation: rise 520ms cubic-bezier(0.16, 1, 0.3, 1) calc(var(--order) * 18ms) backwards;
+    animation: rise 620ms cubic-bezier(0.16, 1, 0.3, 1) calc(var(--order) * 24ms) backwards;
   }
 
   .section-name-now {
     animation: wipe 320ms cubic-bezier(0.16, 1, 0.3, 1);
   }
+}
 
-  /* Driven by scroll position; browsers without support show the text as is. */
-  @supports (animation-timeline: view()) {
-    .rise-on-scroll .letter {
-      animation: rise linear backwards;
-      animation-timeline: --panel;
-      animation-range: entry calc(20% + var(--order) * 1.5%) entry calc(50% + var(--order) * 1.8%);
-    }
+/* Text folds open in depth when its section arrives, and folds away when it leaves. */
+@media (prefers-reduced-motion: no-preference) and (scripting: enabled) {
+  .poster-row,
+  .project-heading,
+  .project-list > li {
+    transition:
+      transform 620ms cubic-bezier(0.16, 1, 0.3, 1) calc(var(--order, 0) * 60ms),
+      opacity 120ms calc(var(--order, 0) * 60ms);
+  }
 
+  /* Neighbouring rows hinge on opposite edges, like a folded sheet. */
+  .poster-row {
+    transform-origin: top;
+  }
+
+  .poster-row:nth-child(even) {
+    transform-origin: bottom;
+  }
+
+  .scroller:not([data-section="contact"]) .poster-row {
+    transform: rotateX(-100deg);
+    opacity: 0;
+  }
+
+  .scroller:not([data-section="contact"]) .poster-row:nth-child(even) {
+    transform: rotateX(100deg);
+  }
+
+  .project-heading {
+    transform-origin: bottom left;
+  }
+
+  /* Cards swing up one after another once their section arrives. */
+  .project-list > li {
+    transform-origin: bottom;
+  }
+
+  .scroller:not([data-section="projects"]) .project-list > li {
+    transform: perspective(900px) translateY(20%) rotateX(-55deg);
+    opacity: 0;
+  }
+
+  .scroller:not([data-section="projects"]) .project-heading {
+    transform: perspective(500px) rotateX(-90deg);
+    opacity: 0;
   }
 }

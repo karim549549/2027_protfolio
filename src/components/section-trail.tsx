@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef } from "react";
-import { PARTICLE_COLORS } from "@/lib/particle-colors";
+import { anyColorIndex, readParticleColors } from "@/lib/particle-colors";
 
 type SwarmDot = {
   y: number;
@@ -10,14 +10,13 @@ type SwarmDot = {
   orbit: number;
   follow: number;
   radius: number;
-  color: string;
+  color: number;
 };
 
 const WIDTH = 64;
 const SWARM_SIZE = 54;
 
 const between = (low: number, high: number) => low + Math.random() * (high - low);
-const anyColor = () => PARTICLE_COLORS[Math.floor(Math.random() * PARTICLE_COLORS.length)];
 
 /**
  * Marks the current section with a swarm of particles. Each one chases the
@@ -72,6 +71,7 @@ export function SectionTrail({ count }: { count: number }) {
       burst *= Math.exp(-delta * 4.5);
 
       context.clearRect(0, 0, WIDTH, height);
+      const colors = readParticleColors(canvas);
 
       for (const particle of swarm) {
         particle.y = still
@@ -80,7 +80,7 @@ export function SectionTrail({ count }: { count: number }) {
         particle.angle += particle.spin * (1 + energy * 2) * delta;
         const x = middle + Math.cos(particle.angle) * particle.orbit * (1 + burst * 0.5);
         const y = particle.y + Math.sin(particle.angle) * particle.orbit * (1 + burst * 2.4);
-        dot(x, y, particle.radius, particle.color);
+        dot(x, y, particle.radius, colors[particle.color]);
       }
 
       if (!still) frame = requestAnimationFrame(draw);
@@ -101,7 +101,7 @@ export function SectionTrail({ count }: { count: number }) {
         orbit: 20 * Math.random() ** 0.7,
         follow: between(7, 30),
         radius: between(0.9, 2.1),
-        color: anyColor(),
+        color: anyColorIndex(),
       }));
       if (still) draw(performance.now());
     };

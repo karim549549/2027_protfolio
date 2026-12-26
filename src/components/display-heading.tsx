@@ -2,18 +2,14 @@ import type { CSSProperties } from "react";
 
 type Line = { text: string; outlined?: boolean };
 
-/** Large condensed heading whose letters rise into place, line by line. */
+/** The large condensed page title. Its letters stand up one after another on load. */
 export function DisplayHeading({
-  as: Tag = "h2",
   lines,
-  onLoad = false,
 }: {
-  as?: "h1" | "h2" | "h3";
   lines: Line[];
-  onLoad?: boolean;
 }) {
   return (
-    <Tag className={`display ${onLoad ? "rise-on-load" : "rise-on-scroll"}`}>
+    <h1 className="display rise-on-load">
       <span className="sr-only">{lines.map((line) => line.text).join(" ")}</span>
       {lines.map((line, lineIndex) => (
         <span key={line.text} aria-hidden="true" className={`display-line ${line.outlined ? "outlined" : ""}`}>
@@ -28,6 +24,6 @@ export function DisplayHeading({
           ))}
         </span>
       ))}
-    </Tag>
+    </h1>
   );
 }

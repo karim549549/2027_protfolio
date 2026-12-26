@@ -3,30 +3,24 @@ import { DisplayHeading } from "@/components/display-heading";
 import { ParticleField } from "@/components/particle-field";
 import { SmoothScroll } from "@/components/smooth-scroll";
 import { history, platformWork, profile, projects, skills } from "@/content/portfolio";
-import type { ShapeName } from "@/lib/particles/shapes";
 
-/** A screen paired with a particle shape. The text sits on the opposite side. */
+/** A full screen with a large heading on the left and its details on the right. */
 function Scene({
   id,
-  shape,
-  shapeSide,
+  heading,
   children,
 }: {
   id?: string;
-  shape: ShapeName;
-  shapeSide: "left" | "right";
+  heading: ReactNode;
   children: ReactNode;
 }) {
   return (
     <section
       id={id}
-      data-shape={shape}
-      data-side={shapeSide}
-      className="mx-auto flex min-h-[135svh] max-w-[1500px] items-center px-6 pt-[46svh] pb-24 md:px-12 md:py-32"
+      className="mx-auto grid min-h-svh max-w-[1500px] content-center gap-x-12 gap-y-8 px-6 py-28 md:grid-cols-[1.15fr_1fr] md:items-center md:px-12"
     >
-      <div className={`w-full md:w-1/2 ${shapeSide === "left" ? "md:ml-auto md:pl-8" : "md:pr-8"}`}>
-        {children}
-      </div>
+      {heading}
+      <div>{children}</div>
     </section>
   );
 }
@@ -51,7 +45,7 @@ export default function Home() {
         Skip to work
       </a>
       <SmoothScroll />
-      <ParticleField yearDigits={profile.year.slice(-2)} />
+      <ParticleField />
 
       <header className="fixed inset-x-0 top-0 z-10 bg-gradient-to-b from-ground to-transparent">
         <nav
@@ -69,11 +63,9 @@ export default function Home() {
 
       <main id="top" className="relative z-[1] overflow-x-clip">
         <section
-          data-shape="year"
-          data-side="right"
-          className="mx-auto flex min-h-svh max-w-[1500px] items-end px-6 pt-[46svh] pb-14 md:items-center md:px-12 md:pt-24"
+          className="hero mx-auto flex min-h-svh max-w-[1500px] items-center px-6 py-24 md:px-12"
         >
-          <div className="md:w-1/2">
+          <div>
             <DisplayHeading
               as="h1"
               onLoad
@@ -84,7 +76,6 @@ export default function Home() {
         </section>
 
         <section
-          data-shape="scatter"
           className="mx-auto flex min-h-svh max-w-[1500px] items-center px-6 md:px-12"
         >
           <p className="max-w-[26ch] font-display text-5xl leading-none font-bold text-balance md:text-7xl lg:text-8xl">
@@ -92,11 +83,8 @@ export default function Home() {
           </p>
         </section>
 
-        <Scene id="work" shape="services" shapeSide="left">
-          <div className="display-compact">
-            <DisplayHeading lines={[{ text: "One live" }, { text: "platform", outlined: true }]} />
-          </div>
-          <p className="mt-6 max-w-[46ch] text-xl leading-snug">
+        <Scene id="work" heading={<DisplayHeading lines={[{ text: "One live" }, { text: "platform", outlined: true }]} />}>
+          <p className="max-w-[46ch] text-xl leading-snug">
             Bab Rizq Jameel is an employment platform in Saudi Arabia. I work on its core
             microservices as a software engineer at Digitas.
           </p>
@@ -113,15 +101,12 @@ export default function Home() {
           </p>
         </Scene>
 
-        <Scene shape="merge" shapeSide="right">
-          <div className="display-compact">
-            <DisplayHeading lines={[{ text: "Ticket in," }, { text: "merge out", outlined: true }]} />
-          </div>
-          <p className="mt-6 max-w-[42ch] text-xl leading-snug">
+        <Scene heading={<DisplayHeading lines={[{ text: "Ticket in," }, { text: "merge out", outlined: true }]} />}>
+          <p className="max-w-[42ch] text-xl leading-snug">
             I contributed to Thanos and Fury, internal multi-agent systems that take a ticket all
             the way to a reviewed, tested merge request.
           </p>
-          <p className="mt-6 max-w-[24ch] font-display text-4xl leading-none font-bold text-sand md:text-5xl">
+          <p className="mt-6 max-w-[24ch] font-display text-4xl leading-none font-bold text-balance text-sand md:text-5xl">
             We used them to deliver a <span className="whitespace-nowrap">six-month</span> refactor in
             a single day.
           </p>
@@ -133,15 +118,12 @@ export default function Home() {
 
         <div id="projects">
           {projects.map((project) => (
-            <Scene key={project.name} shape={project.shape} shapeSide={project.side}>
-              <div className="display-compact">
-                <DisplayHeading
+            <Scene key={project.name} heading={<DisplayHeading
                   lines={project.name
                     .split(" ")
                     .map((text, index) => ({ text, outlined: index === 1 }))}
-                />
-              </div>
-              <p className="mt-6 max-w-[34ch] text-2xl leading-snug font-semibold">{project.summary}</p>
+                />}>
+              <p className="max-w-[34ch] text-2xl leading-snug font-semibold">{project.summary}</p>
               <p className="mt-4 max-w-[50ch] text-lg leading-normal text-muted">{project.detail}</p>
               <p className="mt-4 text-lg text-sand">{project.stack.join(", ")}</p>
               {project.links.length > 0 && (
@@ -157,7 +139,7 @@ export default function Home() {
           ))}
         </div>
 
-        <section data-shape="scatter" className="py-32">
+        <section className="py-32">
           <h2 className="sr-only">Skills and background</h2>
           <div aria-hidden="true" className="marquee-track display">
             {[0, 1].map((copy) => (
@@ -195,9 +177,8 @@ export default function Home() {
           </ul>
         </section>
 
-        <Scene id="contact" shape="envelope" shapeSide="right">
-          <DisplayHeading lines={[{ text: "Let’s" }, { text: "talk", outlined: true }]} />
-          <p className="mt-6 max-w-[36ch] text-2xl leading-snug">
+        <Scene id="contact" heading={<DisplayHeading lines={[{ text: "Let’s" }, { text: "talk", outlined: true }]} />}>
+          <p className="max-w-[36ch] text-2xl leading-snug">
             Have a system that has to change while it keeps running? Tell me about it.
           </p>
           <ul className="mt-8 space-y-4">

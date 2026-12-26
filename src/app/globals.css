@@ -29,15 +29,15 @@ body {
 
 .display {
   font-family: var(--font-display);
-  font-size: clamp(4.25rem, 11.5vw, 12rem);
+  font-size: clamp(4rem, 10vw, 10.5rem);
   font-weight: 800;
   line-height: 0.86;
   letter-spacing: -0.01em;
   text-transform: uppercase;
 }
 
-.display-compact .display {
-  font-size: clamp(3.5rem, 8vw, 8.5rem);
+.hero .display {
+  font-size: clamp(6rem, 21vw, 21rem);
 }
 
 .display-line {

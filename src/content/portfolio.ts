@@ -1,9 +1,4 @@
-import type { ShapeName } from "@/lib/particles/shapes";
-
-type Side = "left" | "right";
-
 export const profile = {
-  year: "2027",
   firstName: "Karim",
   lastName: "Khaled",
   intro:
@@ -34,8 +29,6 @@ export const projects: {
   detail: string;
   stack: string[];
   links: { label: string; href: string }[];
-  shape: ShapeName;
-  side: Side;
 }[] = [
   {
     name: "Notification Service",
@@ -50,8 +43,6 @@ export const projects: {
         href: "https://dev.to/karimkhaled/a-notification-service-is-not-an-sdk-ic1",
       },
     ],
-    shape: "bell",
-    side: "left",
   },
   {
     name: "Devs Arena",
@@ -60,8 +51,6 @@ export const projects: {
       "Judging is AI-assisted. Companies can sponsor a challenge and evaluate candidates on real work instead of resumes.",
     stack: ["Next.js", "Prisma", "PostgreSQL"],
     links: [{ label: "Visit the site", href: "https://magazine-mauve.vercel.app" }],
-    shape: "trophy",
-    side: "right",
   },
   {
     name: "Shoflak Sha2a",
@@ -70,8 +59,6 @@ export const projects: {
       "A pipeline that reads unstructured Arabic and English posts and extracts price, size, location and payment plan, even when no two posts look alike.",
     stack: ["Python", "Playwright", "Google Gemini", "FastAPI"],
     links: [],
-    shape: "house",
-    side: "left",
   },
 ];
 

@@ -79,7 +79,7 @@ function PosterRow({ row }: { row: Row }) {
 /** "Let's work together" set several ways, filling the screen. */
 export function Poster() {
   return (
-    <h2 className="poster">
+    <h2 data-cursor="lens" className="poster">
       <span className="sr-only">Let’s work together</span>
       {[wideRows, tallRows].map((rows, index) => (
         <span

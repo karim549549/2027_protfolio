@@ -8,7 +8,8 @@ export type Preview = { id: string; video: string };
 const CHASE = 0.16;
 const MAX_TILT = 14;
 const EDGE_GAP = 12;
-const CURSOR_GAP = 20;
+/** Leaves room for the custom cursor's "Open" badge. */
+const CURSOR_GAP = 46;
 
 /**
  * A small window that chases the cursor and plays the site under it. It opens

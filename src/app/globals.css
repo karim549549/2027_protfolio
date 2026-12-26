@@ -424,6 +424,99 @@ body {
   }
 }
 
+.has-custom-cursor,
+.has-custom-cursor * {
+  cursor: none !important;
+}
+
+.cursor-dot,
+.cursor-tail span {
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: 14;
+  pointer-events: none;
+}
+
+.cursor-tail span {
+  z-index: 13;
+  border-radius: 50%;
+}
+
+html:not(.has-custom-cursor) :is(.cursor-dot, .cursor-tail) {
+  display: none;
+}
+
+/* Stretched letters have invisible room above and below; only the row itself reacts. */
+.name-letter svg,
+.poster-row {
+  pointer-events: none;
+}
+
+/* Inverts whatever is under it, so it shows on every colour. */
+.cursor-dot {
+  mix-blend-mode: difference;
+}
+
+.cursor-shape {
+  position: absolute;
+  display: grid;
+  width: var(--size);
+  height: var(--size);
+  place-items: center;
+  border-radius: 50%;
+  background: #fff;
+  transform: translate(-50%, -50%);
+  transition:
+    width 320ms cubic-bezier(0.2, 1.4, 0.4, 1),
+    height 320ms cubic-bezier(0.2, 1.4, 0.4, 1),
+    background-color 160ms;
+}
+
+.cursor-dot[data-shape="dot"] {
+  --size: 16px;
+}
+
+.cursor-dot[data-shape="link"] {
+  --size: 52px;
+}
+
+.cursor-dot[data-shape="lens"] {
+  --size: 130px;
+}
+
+.cursor-dot[data-shape="open"] {
+  --size: 70px;
+  mix-blend-mode: normal;
+}
+
+.cursor-dot[data-pressed] .cursor-shape {
+  width: calc(var(--size) * 0.7);
+  height: calc(var(--size) * 0.7);
+}
+
+.cursor-dot[data-shape="open"] .cursor-shape {
+  background: #22c3b6;
+}
+
+.cursor-label {
+  color: #12110f;
+  font-size: 1.0625rem;
+  font-weight: 800;
+  opacity: 0;
+  transition: opacity 120ms;
+}
+
+.cursor-dot[data-shape="open"] .cursor-label {
+  opacity: 1;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cursor-shape {
+    transition: none;
+  }
+}
+
 /* Short screens: scale everything down a little so each panel still fits. */
 @media (height < 40.5rem) {
   html {

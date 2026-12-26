@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 import { CursorPreview } from "@/components/cursor-preview";
+import { CustomCursor } from "@/components/custom-cursor";
 import { Poster } from "@/components/poster";
 import { MoodboardScene, MuseumScene, SprintScene } from "@/components/project-scenes";
 import { PushingName } from "@/components/pushing-name";
@@ -30,6 +31,7 @@ function ProjectBand({
       data-rides-wheel
       data-surface={surface}
       data-preview={project.id}
+      data-cursor="open"
       className={`project-band ${className}`}
       style={{ backgroundColor: surface }}
     >
@@ -115,6 +117,7 @@ export default function Home() {
   return (
     <SectionScroller sections={sections}>
       <CursorPreview previews={previews} />
+      <CustomCursor />
       <ul aria-label="Contact" className="contact-buttons">
         <li>
           <a className="contact-button" href={`mailto:${profile.email}`}>

@@ -36,7 +36,7 @@ export function PushingName({ first, last }: { first: string; last: string }) {
   ];
 
   return (
-    <h1 className="name" onPointerMove={swell} onPointerLeave={relax}>
+    <h1 data-cursor="lens" className="name" onPointerMove={swell} onPointerLeave={relax}>
       <span className="sr-only">{`${first} ${last}`}</span>
       <span ref={lineRef} aria-hidden="true" className="name-line">
         {letters.map(({ letter, isLast }, order) => (

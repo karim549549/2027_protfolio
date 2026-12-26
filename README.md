@@ -16,6 +16,7 @@ pnpm dev
 - `src/components/section-scroller.tsx`: turns the wheel of full-screen sections
 - `public/previews/`: a short recording of each project's site
 - `src/components/cursor-preview.tsx`: the window that follows the cursor and plays those recordings
+- `src/components/custom-cursor.tsx`: the mouse pointer and its tail of particles
 - `src/components/project-scenes.tsx`: the small animated scene beside each project
 - `src/components/pushing-name.tsx`: the name, whose letters push each other
 - `src/components/poster.tsx`: the "Let's work together" poster

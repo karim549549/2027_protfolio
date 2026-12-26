@@ -1,10 +1,11 @@
 import type { ReactNode } from "react";
+import { CursorPreview } from "@/components/cursor-preview";
 import { Poster } from "@/components/poster";
 import { MoodboardScene, MuseumScene, SprintScene } from "@/components/project-scenes";
 import { PushingName } from "@/components/pushing-name";
 import { SectionScroller, type Section } from "@/components/section-scroller";
 import { StretchedText } from "@/components/stretched-text";
-import { accounts, profile, projects } from "@/content/portfolio";
+import { accounts, profile, projects, type Project } from "@/content/portfolio";
 
 /** A full-width link to a project, dressed in that project's own style. */
 function ProjectBand({
@@ -14,7 +15,7 @@ function ProjectBand({
   title,
   scene,
 }: {
-  project: { name: string; summary: string; href: string };
+  project: Project;
   /** The band's colour, which the wheel also paints while it turns. */
   surface: string;
   className: string;
@@ -28,6 +29,7 @@ function ProjectBand({
       rel="noreferrer"
       data-rides-wheel
       data-surface={surface}
+      data-preview={project.id}
       className={`project-band ${className}`}
       style={{ backgroundColor: surface }}
     >
@@ -107,9 +109,12 @@ const sections: Section[] = [
   },
 ];
 
+const previews = Object.values(projects).map(({ id, video }) => ({ id, video }));
+
 export default function Home() {
   return (
     <SectionScroller sections={sections}>
+      <CursorPreview previews={previews} />
       <ul aria-label="Contact" className="contact-buttons">
         <li>
           <a className="contact-button" href={`mailto:${profile.email}`}>

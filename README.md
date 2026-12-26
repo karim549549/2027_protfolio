@@ -1,6 +1,6 @@
 # 2027_protfolio
 
-Karim Khaled's 2027 portfolio: large type over a field of floating particles.
+Karim Khaled's 2027 portfolio: a horizontal page of large type over floating particles.
 
 ## Run it
 

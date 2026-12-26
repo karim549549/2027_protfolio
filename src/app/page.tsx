@@ -1,27 +1,54 @@
 import type { ReactNode } from "react";
 import { DisplayHeading } from "@/components/display-heading";
+import { HorizontalScroller, type Section } from "@/components/horizontal-scroller";
 import { ParticleField } from "@/components/particle-field";
-import { SmoothScroll } from "@/components/smooth-scroll";
 import { history, platformWork, profile, projects, skills } from "@/content/portfolio";
 
-/** A full screen with a large heading on the left and its details on the right. */
+const sections: Section[] = [
+  { id: "karim", label: "Karim" },
+  { id: "digitas", label: "Digitas" },
+  { id: "platform", label: "Platform" },
+  { id: "agents", label: "AI agents" },
+  ...projects.map(({ id, label }) => ({ id, label })),
+  { id: "skills", label: "Skills" },
+  { id: "background", label: "Background" },
+  { id: "contact", label: "Contact" },
+];
+
+/** One screen of the horizontal page. Its content is sized to fit without scrolling down. */
+function Panel({
+  id,
+  className = "",
+  children,
+}: {
+  id: string;
+  className?: string;
+  children: ReactNode;
+}) {
+  return (
+    <section id={id} className={`panel ${className}`}>
+      <div className="m-auto w-full max-w-[1500px] px-6 pt-10 pb-28 md:px-12">{children}</div>
+    </section>
+  );
+}
+
+/** A panel with a large heading on the left and its details on the right. */
 function Scene({
   id,
   heading,
   children,
 }: {
-  id?: string;
+  id: string;
   heading: ReactNode;
   children: ReactNode;
 }) {
   return (
-    <section
-      id={id}
-      className="mx-auto grid min-h-svh max-w-[1500px] content-center gap-x-12 gap-y-8 px-6 py-28 md:grid-cols-[1.15fr_1fr] md:items-center md:px-12"
-    >
-      {heading}
-      <div>{children}</div>
-    </section>
+    <Panel id={id}>
+      <div className="grid gap-x-12 gap-y-6 md:grid-cols-[1.15fr_1fr] md:items-center">
+        {heading}
+        <div>{children}</div>
+      </div>
+    </Panel>
   );
 }
 
@@ -37,71 +64,46 @@ export default function Home() {
   const contactEmail = process.env.CONTACT_EMAIL;
 
   return (
-    <>
-      <a
-        href="#work"
-        className="sr-only z-20 bg-paper px-4 py-2 text-ground focus:not-sr-only focus:fixed focus:top-4 focus:left-4"
-      >
-        Skip to work
-      </a>
-      <SmoothScroll />
+    <HorizontalScroller sections={sections}>
       <ParticleField />
 
-      <header className="fixed inset-x-0 top-0 z-10 bg-gradient-to-b from-ground to-transparent">
-        <nav
-          aria-label="Main"
-          className="mx-auto flex max-w-[1500px] items-center gap-6 px-6 py-5 text-lg font-medium md:gap-10 md:px-12"
-        >
-          <a href="#top" className="mr-auto font-display text-3xl font-extrabold uppercase">
-            {profile.firstName}
-          </a>
-          <a href="#work" className="hover:text-faience">Work</a>
-          <a href="#projects" className="hover:text-faience">Projects</a>
-          <a href="#contact" className="hover:text-faience">Contact</a>
-        </nav>
-      </header>
-
-      <main id="top" className="relative z-[1] overflow-x-clip">
-        <section
-          className="hero mx-auto flex min-h-svh max-w-[1500px] items-center px-6 py-24 md:px-12"
-        >
-          <div>
+      <main className="relative z-[1] flex h-full">
+        <Panel id="karim" className="hero">
             <DisplayHeading
               as="h1"
               onLoad
               lines={[{ text: profile.firstName }, { text: profile.lastName, outlined: true }]}
             />
             <p className="mt-6 max-w-[34ch] text-xl leading-snug md:text-2xl">{profile.intro}</p>
-          </div>
-        </section>
+        </Panel>
 
-        <section
-          className="mx-auto flex min-h-svh max-w-[1500px] items-center px-6 md:px-12"
-        >
-          <p className="max-w-[26ch] font-display text-5xl leading-none font-bold text-balance md:text-7xl lg:text-8xl">
+        <Panel id="digitas">
+          <p className="statement">
             {profile.statement}
           </p>
-        </section>
-
-        <Scene id="work" heading={<DisplayHeading lines={[{ text: "One live" }, { text: "platform", outlined: true }]} />}>
-          <p className="max-w-[46ch] text-xl leading-snug">
-            Bab Rizq Jameel is an employment platform in Saudi Arabia. I work on its core
-            microservices as a software engineer at Digitas.
+          <p className="mt-6 max-w-[46ch] text-lg leading-snug md:text-xl">
+            The platform is Bab Rizq Jameel, in Saudi Arabia. I work on its core microservices.
           </p>
-          <dl className="mt-10 max-w-[52ch] space-y-6">
+          <p className="mt-6">
+            <ExternalLink href="https://brj.com.sa">Visit the platform</ExternalLink>
+          </p>
+        </Panel>
+
+        <Panel id="platform">
+          <DisplayHeading
+            lines={[{ text: "Rebuilt while" }, { text: "running", outlined: true }]}
+          />
+          <dl className="mt-6 grid gap-x-12 gap-y-4 md:mt-12 md:grid-cols-3">
             {platformWork.map((item) => (
               <div key={item.title}>
-                <dt className="text-2xl font-bold">{item.title}</dt>
-                <dd className="mt-1 text-lg leading-normal text-muted">{item.text}</dd>
+                <dt className="text-xl font-bold md:text-2xl">{item.title}</dt>
+                <dd className="mt-1 text-base leading-snug text-muted md:text-lg">{item.text}</dd>
               </div>
             ))}
           </dl>
-          <p className="mt-10">
-            <ExternalLink href="https://brj.com.sa">Visit the platform</ExternalLink>
-          </p>
-        </Scene>
+        </Panel>
 
-        <Scene heading={<DisplayHeading lines={[{ text: "Ticket in," }, { text: "merge out", outlined: true }]} />}>
+        <Scene id="agents" heading={<DisplayHeading lines={[{ text: "Ticket in," }, { text: "merge out", outlined: true }]} />}>
           <p className="max-w-[42ch] text-xl leading-snug">
             I contributed to Thanos and Fury, internal multi-agent systems that take a ticket all
             the way to a reviewed, tested merge request.
@@ -116,15 +118,14 @@ export default function Home() {
           </p>
         </Scene>
 
-        <div id="projects">
-          {projects.map((project) => (
-            <Scene key={project.name} heading={<DisplayHeading
+        {projects.map((project) => (
+            <Scene key={project.name} id={project.id} heading={<DisplayHeading
                   lines={project.name
                     .split(" ")
-                    .map((text, index) => ({ text, outlined: index === 1 }))}
+                    .map((text, word) => ({ text, outlined: word === 1 }))}
                 />}>
               <p className="max-w-[34ch] text-2xl leading-snug font-semibold">{project.summary}</p>
-              <p className="mt-4 max-w-[50ch] text-lg leading-normal text-muted">{project.detail}</p>
+              <p className="mt-4 max-w-[50ch] text-lg leading-snug text-muted">{project.detail}</p>
               <p className="mt-4 text-lg text-sand">{project.stack.join(", ")}</p>
               {project.links.length > 0 && (
                 <p className="mt-8 flex flex-wrap gap-x-8 gap-y-4">
@@ -137,37 +138,40 @@ export default function Home() {
               )}
             </Scene>
           ))}
-        </div>
 
-        <section className="py-32">
-          <h2 className="sr-only">Skills and background</h2>
-          <div aria-hidden="true" className="marquee-track display">
-            {[0, 1].map((copy) => (
-              <span key={copy} className="flex">
-                <span className="pr-[0.3em]">Queues</span>
-                <span className="outlined pr-[0.3em]">Services</span>
-                <span className="pr-[0.3em]">Agents</span>
-                <span className="outlined pr-[0.3em]">Data</span>
-              </span>
-            ))}
+        <Panel id="skills">
+          <h2 className="sr-only">Skills</h2>
+          <div aria-hidden="true" className="max-md:hidden">
+            <div className="marquee-track display">
+              {[0, 1].map((copy) => (
+                <span key={copy} className="flex">
+                  <span className="pr-[0.3em]">Queues</span>
+                  <span className="outlined pr-[0.3em]">Services</span>
+                  <span className="pr-[0.3em]">Agents</span>
+                  <span className="outlined pr-[0.3em]">Data</span>
+                </span>
+              ))}
+            </div>
           </div>
-          <div className="mx-auto mt-20 grid max-w-[1500px] gap-12 px-6 sm:grid-cols-2 md:px-12 lg:grid-cols-4">
+          <div className="grid gap-5 sm:grid-cols-2 md:mt-12 md:gap-10 lg:grid-cols-4">
             {skills.map((group) => (
               <div key={group.area}>
-                <h3 className="border-b border-line pb-3 text-2xl font-bold">{group.area}</h3>
-                <ul className="mt-4 space-y-2 text-lg text-muted">
-                  {group.items.map((item) => (
-                    <li key={item}>{item}</li>
-                  ))}
-                </ul>
+                <h3 className="border-b border-line pb-2 text-xl font-bold md:pb-3 md:text-2xl">{group.area}</h3>
+                <p className="mt-2 leading-snug text-muted md:mt-3 md:text-xl md:leading-relaxed">
+                  {group.items.join(", ")}
+                </p>
               </div>
             ))}
           </div>
-          <ul className="mx-auto mt-24 max-w-[1500px] px-6 md:px-12">
+        </Panel>
+
+        <Panel id="background">
+          <DisplayHeading lines={[{ text: "So far" }]} />
+          <ul className="mt-6 md:mt-10">
             {history.map((entry) => (
               <li
                 key={entry.what}
-                className="grid gap-1 border-t border-line py-6 text-xl md:grid-cols-[1fr_2fr_1.5fr] md:gap-8"
+                className="grid gap-1 border-t border-line py-4 text-xl md:py-6 md:grid-cols-[1fr_2fr_1.5fr] md:gap-8"
               >
                 <span className="text-muted">{entry.when}</span>
                 <span className="font-bold">{entry.what}</span>
@@ -175,7 +179,7 @@ export default function Home() {
               </li>
             ))}
           </ul>
-        </section>
+        </Panel>
 
         <Scene id="contact" heading={<DisplayHeading lines={[{ text: "Let’s" }, { text: "talk", outlined: true }]} />}>
           <p className="max-w-[36ch] text-2xl leading-snug">
@@ -195,6 +199,6 @@ export default function Home() {
           </ul>
         </Scene>
       </main>
-    </>
+    </HorizontalScroller>
   );
 }

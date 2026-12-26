@@ -55,18 +55,20 @@ export function ParticleField() {
     let height = 0;
     let frame = 0;
     let last = performance.now();
-    let scrolled = scrollY;
+    const scroller = document.getElementById("scroller");
+    let scrolled = scroller?.scrollLeft ?? 0;
 
     const draw = (now: number) => {
       const delta = still ? 0 : Math.min((now - last) / 1000, 0.05);
       last = now;
-      const scrollShift = still ? 0 : (scrollY - scrolled) * SCROLL_FOLLOW;
-      scrolled = scrollY;
+      const position = scroller?.scrollLeft ?? 0;
+      const scrollShift = (position - scrolled) * SCROLL_FOLLOW;
+      scrolled = position;
 
       context.clearRect(0, 0, width, height);
       for (const particle of particles) {
-        particle.x = wrap(particle.x + particle.velocityX * delta, width);
-        particle.y = wrap(particle.y + particle.velocityY * delta - scrollShift, height);
+        particle.x = wrap(particle.x + particle.velocityX * delta - scrollShift, width);
+        particle.y = wrap(particle.y + particle.velocityY * delta, height);
 
         const awayX = particle.x - pointer.x;
         const awayY = particle.y - pointer.y;

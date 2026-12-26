@@ -24,6 +24,9 @@ export const platformWork = [
 ];
 
 export const projects: {
+  id: string;
+  /** Short name for the section bar. */
+  label: string;
   name: string;
   summary: string;
   detail: string;
@@ -31,6 +34,8 @@ export const projects: {
   links: { label: string; href: string }[];
 }[] = [
   {
+    id: "notifications",
+    label: "Notifications",
     name: "Notification Service",
     summary: "One event in, the right message out to every audience and channel.",
     detail:
@@ -45,6 +50,8 @@ export const projects: {
     ],
   },
   {
+    id: "devs-arena",
+    label: "Devs Arena",
     name: "Devs Arena",
     summary: "Timed coding challenges, solo or in teams, with a public leaderboard.",
     detail:
@@ -53,6 +60,8 @@ export const projects: {
     links: [{ label: "Visit the site", href: "https://magazine-mauve.vercel.app" }],
   },
   {
+    id: "shoflak",
+    label: "Shoflak",
     name: "Shoflak Sha2a",
     summary: "Turns messy real-estate posts into listings you can search.",
     detail:

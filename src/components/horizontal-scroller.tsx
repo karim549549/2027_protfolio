@@ -3,6 +3,7 @@
 import Lenis from "lenis";
 import "lenis/dist/lenis.css";
 import { useEffect, useRef, useState, type ReactNode } from "react";
+import { SectionTrail } from "./section-trail";
 
 export type Section = { id: string; label: string };
 
@@ -25,7 +26,6 @@ export function HorizontalScroller({
   children: ReactNode;
 }) {
   const scrollerRef = useRef<HTMLDivElement>(null);
-  const fillRef = useRef<HTMLDivElement>(null);
   const [current, setCurrent] = useState(0);
   const count = sections.length;
 
@@ -50,16 +50,14 @@ export function HorizontalScroller({
     const goTo = (index: number, immediate = false) =>
       lenis.scrollTo(Math.min(Math.max(index, 0), count - 1) * width, { immediate });
 
-    const showProgress = () => {
+    const trackSection = () => {
       // While the window is resizing, the old position means nothing.
       if (scroller.clientWidth !== width) return;
-      const position = scroller.scrollLeft / width;
-      resting = Math.round(position);
+      resting = Math.round(scroller.scrollLeft / width);
       setCurrent(resting);
-      if (fillRef.current) fillRef.current.style.transform = `scaleX(${(position + 1) / count})`;
     };
-    showProgress();
-    scroller.addEventListener("scroll", showProgress, { passive: true });
+    trackSection();
+    scroller.addEventListener("scroll", trackSection, { passive: true });
 
     let wheelTimer = 0;
     let wheelStart = 0;
@@ -99,13 +97,13 @@ export function HorizontalScroller({
       width = scroller.clientWidth;
       lenis.resize();
       goTo(keep, true);
-      showProgress();
+      trackSection();
     });
     resizeObserver.observe(scroller);
 
     return () => {
       clearTimeout(wheelTimer);
-      scroller.removeEventListener("scroll", showProgress);
+      scroller.removeEventListener("scroll", trackSection);
       scroller.removeEventListener("wheel", onWheel, { capture: true });
       removeEventListener("keydown", onKeyDown);
       resizeObserver.disconnect();
@@ -117,18 +115,14 @@ export function HorizontalScroller({
     <div ref={scrollerRef} id="scroller" className="scroller">
       {children}
       <nav aria-label="Sections" className="section-bar">
-        <div aria-hidden="true" className="section-track">
-          <div ref={fillRef} className="section-fill" style={{ transform: `scaleX(${1 / count})` }} />
-        </div>
-        <p aria-hidden="true" className="pt-2 text-base font-semibold lg:hidden">
-          {sections[current].label}
-        </p>
-        <ol className="flex">
+        <SectionTrail count={count} />
+        <ol className="relative flex">
           {sections.map((section, index) => (
             <li key={section.id} className="min-w-0 flex-1">
               <a
                 href={`#${section.id}`}
                 aria-current={index === current ? "true" : undefined}
+                data-passed={index < current || undefined}
                 className="section-link"
               >
                 <span className="max-lg:sr-only">{section.label}</span>
@@ -136,6 +130,9 @@ export function HorizontalScroller({
             </li>
           ))}
         </ol>
+        <p aria-hidden="true" className="pb-4 text-center text-base font-semibold lg:hidden">
+          {sections[current].label}
+        </p>
       </nav>
     </div>
   );

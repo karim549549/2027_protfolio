@@ -16,3 +16,4 @@ To show an email address in the contact section, set `CONTACT_EMAIL` in `.env.lo
 
 - `src/content/portfolio.ts`: all the text, projects, skills and links
 - `src/components/particle-field.tsx`: the floating particles behind the page (2D canvas)
+- `src/components/section-trail.tsx`: the progress bar, a particle stream that follows the current section

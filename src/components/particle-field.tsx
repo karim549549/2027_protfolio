@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef } from "react";
+import { PARTICLE_COLORS } from "@/lib/particle-colors";
 
 type Particle = {
   x: number;
@@ -14,7 +15,6 @@ type Particle = {
   phase: number;
 };
 
-const COLORS = ["#22c3b6", "#f6dfae", "#ef5a34"];
 const AREA_PER_PARTICLE = 7000;
 const MAX_PARTICLES = 320;
 const POINTER_REACH = 130;
@@ -34,7 +34,7 @@ function createParticle(width: number, height: number): Particle {
     pushX: 0,
     pushY: 0,
     radius: 0.8 + Math.random() ** 2 * 1.9,
-    color: COLORS[Math.floor(Math.random() * COLORS.length)],
+    color: PARTICLE_COLORS[Math.floor(Math.random() * PARTICLE_COLORS.length)],
     phase: Math.random() * Math.PI * 2,
   };
 }

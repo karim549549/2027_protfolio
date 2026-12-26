@@ -74,15 +74,15 @@ export default function Home() {
               onLoad
               lines={[{ text: profile.firstName }, { text: profile.lastName, outlined: true }]}
             />
-            <p className="mt-6 max-w-[34ch] text-xl leading-snug md:text-2xl">{profile.intro}</p>
-        </Panel>
+          </Panel>
 
         <Panel id="digitas">
           <p className="statement">
             {profile.statement}
           </p>
           <p className="mt-6 max-w-[46ch] text-lg leading-snug md:text-xl">
-            The platform is Bab Rizq Jameel, in Saudi Arabia. I work on its core microservices.
+            I’m a software engineer in Cairo. The platform is Bab Rizq Jameel, in Saudi Arabia, and I
+            work on its core microservices.
           </p>
           <p className="mt-6">
             <ExternalLink href="https://brj.com.sa">Visit the platform</ExternalLink>
@@ -140,28 +140,33 @@ export default function Home() {
           ))}
 
         <Panel id="skills">
-          <h2 className="sr-only">Skills</h2>
-          <div aria-hidden="true" className="max-md:hidden">
-            <div className="marquee-track display">
+          <div aria-hidden="true" className="word-column display">
+            <div className="word-column-track">
               {[0, 1].map((copy) => (
-                <span key={copy} className="flex">
-                  <span className="pr-[0.3em]">Queues</span>
-                  <span className="outlined pr-[0.3em]">Services</span>
-                  <span className="pr-[0.3em]">Agents</span>
-                  <span className="outlined pr-[0.3em]">Data</span>
-                </span>
+                <div key={copy}>
+                  {["Queues", "Services", "Agents", "Data"].map((word, index) => (
+                    <span key={word} className={`block ${index % 2 ? "outlined" : ""}`}>
+                      {word}
+                    </span>
+                  ))}
+                </div>
               ))}
             </div>
           </div>
-          <div className="grid gap-5 sm:grid-cols-2 md:mt-12 md:gap-10 lg:grid-cols-4">
-            {skills.map((group) => (
-              <div key={group.area}>
-                <h3 className="border-b border-line pb-2 text-xl font-bold md:pb-3 md:text-2xl">{group.area}</h3>
-                <p className="mt-2 leading-snug text-muted md:mt-3 md:text-xl md:leading-relaxed">
-                  {group.items.join(", ")}
-                </p>
-              </div>
-            ))}
+          <div className="relative md:ml-auto md:w-1/2">
+            <h2 className="sr-only">Skills</h2>
+            <div className="grid gap-5 sm:grid-cols-2 md:gap-x-12 md:gap-y-10">
+              {skills.map((group) => (
+                <div key={group.area}>
+                  <h3 className="border-b border-line pb-2 text-xl font-bold md:pb-3 md:text-2xl">
+                    {group.area}
+                  </h3>
+                  <p className="mt-2 leading-snug text-muted md:mt-3 md:text-lg md:leading-normal">
+                    {group.items.join(", ")}
+                  </p>
+                </div>
+              ))}
+            </div>
           </div>
         </Panel>
 

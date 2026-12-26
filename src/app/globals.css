@@ -63,47 +63,31 @@ body {
   top: 0;
   height: 100svh;
   overflow: hidden;
-  perspective: 150svh;
 }
 
 /*
- * One face of a six-sided wheel. `--offset` counts sections from the one in
- * front, and 86.6svh is how far the wheel's axle sits behind the screen.
+ * Every section fills the screen, one over the other. The script moves their
+ * contents around the wheel; until it runs, they sit one below the next.
  */
 .panel {
   position: absolute;
   inset: 0;
-  z-index: 0;
   display: flex;
-  overflow: hidden auto;
-  background: var(--color-ground);
+  overflow: clip;
   color: var(--color-paper);
-  backface-visibility: hidden;
-  transform: translateZ(-86.6svh) rotateX(calc(var(--offset) * -60deg)) translateZ(86.6svh);
+  pointer-events: none;
 }
 
-/* Faces darken as they turn away from the light. */
-.panel::after {
-  position: absolute;
-  inset: 0;
-  background: #000;
-  content: "";
-  opacity: calc(max(var(--offset), -1 * var(--offset)) * 0.7);
-  pointer-events: none;
+.panel [data-rides-wheel] {
+  pointer-events: auto;
+}
+
+.wheel:not([data-ready]) .panel {
+  transform: translateY(calc(var(--index) * 100%));
 }
 
 .overlay {
   color: var(--color-paper);
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .panel {
-    transform: translateY(calc(var(--offset) * 100%));
-  }
-
-  .panel::after {
-    display: none;
-  }
 }
 
 @media (pointer: coarse) {
@@ -117,183 +101,274 @@ body {
   }
 }
 
-/* Runs down the right edge. Only the current section's particles and name show. */
-.section-rail {
-  position: fixed;
-  inset: 5rem 0 5rem auto;
-  z-index: 10;
-  width: 2.75rem;
+/* Type grows and shrinks by changing its share of the row it sits in. */
+@property --room-turn {
+  syntax: "<angle>";
+  inherits: true;
+  initial-value: 0deg;
 }
 
-.section-trail {
-  position: absolute;
-  z-index: 1;
-  pointer-events: none;
-  inset-block: 0;
-  right: -10px;
-  height: 100%;
+@property --push {
+  syntax: "<number>";
+  inherits: true;
+  initial-value: 1;
 }
 
-.section-link {
-  display: flex;
-  align-items: center;
-  justify-content: flex-end;
-  height: 100%;
-  color: var(--color-muted);
-  font-size: 1.0625rem;
-  font-weight: 600;
-  white-space: nowrap;
-  transition: color 160ms;
-}
-
-.section-link:hover {
-  color: var(--color-faience);
-}
-
-.section-link[aria-current] {
-  color: var(--color-paper);
-}
-
-.section-name-now {
-  position: absolute;
-  right: 0.6rem;
-  font-size: 0.9375rem;
-  font-weight: 600;
-  line-height: 1.6;
-  writing-mode: vertical-rl;
-  pointer-events: none;
-}
-
-@media (width >= 48rem) {
-  .section-rail {
-    width: 11rem;
-  }
-
-  .section-trail {
-    right: 0.75rem;
-  }
-
-  .section-link {
-    padding-right: 5.25rem;
-  }
-
-  /* The backing keeps the name and particles clear of whatever is behind them. */
-  .section-name {
-    margin-right: -4.75rem;
-    padding: 0.85rem 4.75rem 0.85rem 1.1rem;
-    border-radius: 999px;
-    background: var(--color-ground);
-    clip-path: inset(0 0 0 100%);
-    opacity: 0;
-    transition:
-      clip-path 320ms cubic-bezier(0.16, 1, 0.3, 1),
-      opacity 160ms;
-  }
-
-  /* Reaching for the rail lists every section, so any of them is one click away. */
-  .section-link[aria-current] .section-name,
-  .section-rail:hover .section-name,
-  .section-rail:has(:focus-visible) .section-name {
-    clip-path: inset(0);
-    opacity: 1;
-  }
-}
-
-.display {
+.name {
   font-family: var(--font-display);
-  font-size: clamp(3.75rem, min(10vw, 19svh), 10.5rem);
-  font-weight: 800;
-  line-height: 0.86;
-  letter-spacing: -0.01em;
-  text-transform: uppercase;
+  font-weight: 900;
 }
 
-/* The whole name on one line, across the screen. */
-.hero .display {
+.name-line {
   display: flex;
-  gap: 0.2em;
-  font-size: min(19vw, 60svh);
+  gap: 0.35vw;
+  height: clamp(9rem, 32vw, 42svh);
 }
 
-.display-line {
+.name-letter {
+  --push: 1;
+  flex: calc(var(--weight) * var(--push)) 1 0;
+  min-width: 0;
+  transition: --push 380ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.name-letter svg {
   display: block;
-  overflow: hidden;
-  white-space: nowrap;
-  padding-block: 0.05em 0.02em;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  fill: var(--color-paper);
 }
 
-.outlined {
-  /* Filling over the stroke hides the overlapping contours inside letters. */
-  color: var(--color-ground);
-  -webkit-text-stroke: 4px var(--color-paper);
+.name-gap {
+  margin-left: 2vw;
+}
+
+.name-outline text {
+  fill: var(--color-ground);
+  stroke: var(--color-paper);
+  stroke-width: clamp(3px, 0.42vw, 6px);
   paint-order: stroke fill;
+  vector-effect: non-scaling-stroke;
 }
 
-.letter {
-  display: inline-block;
+.project-bands {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  padding-bottom: 5.25rem;
 }
 
 .project-heading {
+  padding: 1.1rem 1.5rem 0.9rem;
   font-family: var(--font-display);
-  font-size: clamp(2.25rem, min(5vw, 8svh), 4.5rem);
-  font-weight: 700;
+  font-size: clamp(1.75rem, min(4vw, 7svh), 3.5rem);
+  font-weight: 800;
   line-height: 1;
   text-wrap: balance;
 }
 
-/* Phones get one row of cards to swipe through; screens with room get a grid. */
-.project-list {
+.project-band {
+  display: grid;
+  flex: 1 1 0;
+  grid-template-columns: 1fr 34%;
+  min-height: 0;
+  overflow: hidden;
+  outline-offset: -6px;
+  transition: flex-grow 480ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+/* The wheel paints the bands itself while it turns, so they curve with it. */
+.wheel[data-rolling] .project-band {
+  background-color: transparent !important;
+}
+
+.project-title {
   display: flex;
-  gap: 1rem;
-  margin-top: 1.75rem;
-  overflow-x: auto;
-  scroll-snap-type: x mandatory;
-  scrollbar-width: none;
+  flex-direction: column;
+  gap: 0.5rem;
+  min-width: 0;
+  min-height: 0;
+  padding: 1rem 0 0.75rem 1.5rem;
 }
 
-.project-list > li {
-  flex: 0 0 min(88%, (100svh - 15rem) * 16 / 9);
-  scroll-snap-align: start;
+.project-title svg {
+  flex: 1;
+  width: 100%;
+  min-height: 0;
+  overflow: visible;
+  fill: currentColor;
 }
 
-@media (width >= 48rem) and (height >= 60rem), (width >= 64rem) and (height >= 34rem) {
-  .project-list {
-    display: grid;
-    grid-template-columns: repeat(2, 1fr);
-    gap: 1.5rem;
-    overflow: visible;
+.project-summary {
+  font-size: 1.0625rem;
+  font-weight: 600;
+  line-height: 1.3;
+}
+
+@media (width >= 48rem) {
+  .project-heading,
+  .project-title {
+    padding-left: 3rem;
+  }
+
+  .project-band {
+    grid-template-columns: 1fr 40%;
   }
 }
 
-@media (width >= 64rem) and (height >= 34rem) {
-  .project-list {
-    grid-template-columns: repeat(3, 1fr);
-  }
-
-  /* Two rows of 16:9 thumbnails, never taller than the screen. */
-  .project-section {
-    max-width: calc((100svh - 20.75rem) / 2 * 16 / 9 * 3 + 3rem);
+@media (hover: hover) {
+  .project-band:hover {
+    flex-grow: 2.1;
   }
 }
 
-.project-card {
-  display: block;
+.project-band:focus-visible {
+  flex-grow: 2.1;
 }
 
-.project-thumbnail {
+.scene {
   position: relative;
   display: block;
-  aspect-ratio: 16 / 9;
-  overflow: hidden;
-  border-radius: 10px;
-  background: var(--color-line);
-  outline: 2px solid transparent;
-  outline-offset: 3px;
-  transition: outline-color 160ms;
+  min-width: 0;
+  min-height: 0;
 }
 
-.project-card:hover .project-thumbnail {
-  outline-color: var(--color-faience);
+.museum-band {
+  color: #f6ead2;
+  font-family: var(--font-sans);
+  font-weight: 300;
+}
+
+.museum-scene {
+  overflow: hidden;
+  mask-image: linear-gradient(90deg, transparent, #000 22%);
+  perspective: 15rem;
+}
+
+.museum-room {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translateZ(14rem) rotateY(var(--room-turn, 0deg));
+  transform-style: preserve-3d;
+}
+
+.museum-frame {
+  position: absolute;
+  width: 3.4rem;
+  height: 4.4rem;
+  margin: -2.2rem -1.7rem;
+  border: 0.22rem solid #15110d;
+  background: linear-gradient(#fff6, transparent 60%), var(--canvas);
+  box-shadow: 0 -0.6rem 2.2rem 0.5rem #ffdc9a59;
+  transform: rotateY(var(--turn)) translateZ(-19rem);
+  backface-visibility: hidden;
+  will-change: transform;
+}
+
+.hania-band {
+  color: #17171a;
+  font-family: var(--font-bodoni), serif;
+  font-weight: 500;
+}
+
+.hania-band .project-summary,
+.arena-band .project-summary {
+  font-family: var(--font-sans);
+  font-weight: 600;
+}
+
+.moodboard-scene {
+  container-type: size;
+}
+
+.swatch {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  height: min(78cqh, 34cqw);
+  aspect-ratio: 3 / 4;
+  box-shadow: 0 0.4rem 1.1rem #0003;
+  transform: translate(-50%, -50%) translateX(calc(var(--place) * 34%))
+    rotate(calc(var(--place) * 7deg)) translateY(calc(var(--place) * var(--place) * 1.6%));
+  transition: transform 480ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.project-band:is(:hover, :focus-visible) .moodboard-scene {
+  container-type: size;
+}
+
+.swatch {
+  transform: translate(-50%, -50%) translateX(calc(var(--place) * 62%))
+    rotate(calc(var(--place) * -5deg)) translateY(calc(var(--place) * var(--place) * -1.6%));
+}
+
+.swatch-olive {
+  background: #6b6a3c;
+}
+
+.swatch-gingham {
+  background:
+    repeating-linear-gradient(#b5402e80 0 0.5rem, transparent 0.5rem 1rem),
+    repeating-linear-gradient(90deg, #b5402e80 0 0.5rem, #fbf6ec 0.5rem 1rem);
+}
+
+.swatch-denim {
+  background: repeating-linear-gradient(45deg, #48678f 0 2px, #5b7ca6 2px 4px);
+}
+
+.swatch-linen {
+  background: repeating-linear-gradient(#e9c88c 0 3px, #ddb876 3px 5px);
+}
+
+.swatch-pinstripe {
+  background: repeating-linear-gradient(90deg, #22252e 0 0.55rem, #d9d9d2 0.55rem 0.62rem);
+}
+
+.swatch-rose {
+  background: #d79a9a;
+}
+
+.arena-band {
+  color: #14110e;
+  font-family: var(--font-instrument), serif;
+}
+
+.sprint-scene {
+  container-type: size;
+}
+
+.sprint-card {
+  position: absolute;
+  inset: 16% 12%;
+  display: grid;
+  place-items: center;
+  border: 2px solid #14110e;
+  background: #f4f0e6;
+  font-family: var(--font-display);
+  font-size: min(20cqw, 60cqh);
+  font-weight: 900;
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+  transform: rotate(-5deg);
+  transition: transform 480ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.sprint-card:nth-child(2) {
+  transform: rotate(3.5deg);
+}
+
+.sprint-card-top {
+  transform: rotate(-1deg);
+}
+
+.project-band:is(:hover, :focus-visible) .sprint-card:nth-child(1) {
+  transform: translate(-7%, -5%) rotate(-11deg);
+}
+
+.project-band:is(:hover, :focus-visible) .sprint-card:nth-child(2) {
+  transform: translate(6%, 4%) rotate(9deg);
 }
 
 /* Short screens: scale everything down a little so each panel still fits. */
@@ -374,7 +449,7 @@ body {
 
 .poster {
   position: absolute;
-  inset: 1rem 3.25rem 8.25rem 1.25rem;
+  inset: 1rem 1.25rem 8.25rem;
   font-family: var(--font-display);
   font-weight: 900;
 }
@@ -390,7 +465,6 @@ body {
   flex-direction: column;
   gap: 0.75rem;
   height: 100%;
-  perspective: 900px;
 }
 
 .poster-sheet-tall {
@@ -407,10 +481,15 @@ body {
   }
 }
 
-.poster-row {
+.poster-slot {
   flex: var(--weight) 1 0;
-  width: 100%;
   min-height: 0;
+}
+
+.poster-row {
+  display: block;
+  width: 100%;
+  height: 100%;
   overflow: visible;
   fill: var(--color-paper);
 }
@@ -443,77 +522,149 @@ body {
   fill: url("#poster-stripes");
 }
 
-/* Letters stand up from lying flat. */
-@keyframes rise {
-  from {
-    transform: perspective(3em) translateY(45%) rotateX(-100deg);
-  }
-}
-
-@keyframes wipe {
-  from {
-    clip-path: inset(0 0 100%);
-  }
+.poster-stripe-lines {
+  fill: var(--color-sand);
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  .letter {
-    transform-origin: bottom;
+  .museum-room {
+    animation: museum-walk 60s linear infinite;
   }
 
-  .rise-on-load .letter {
-    animation: rise 620ms cubic-bezier(0.16, 1, 0.3, 1) calc(var(--order) * 24ms) backwards;
+  .poster-stripe-lines {
+    animation: stripes-run 700ms linear infinite;
   }
 
-  .section-name-now {
-    animation: wipe 320ms cubic-bezier(0.16, 1, 0.3, 1);
+  .poster-outline text {
+    stroke-dasharray: 90 14;
+    animation: outline-run 1.6s linear infinite;
+  }
+
+  .poster-block-side {
+    animation: block-glow 3s ease-in-out infinite alternate;
+  }
+
+  /* The first letter owns the whole line until the next ones push in. */
+  .name-letter {
+    animation:
+      push-in 520ms cubic-bezier(0.2, 1.2, 0.4, 1) calc(var(--order) * 85ms) backwards,
+      swell 7s ease-in-out calc(2.5s + var(--order) * 140ms) infinite;
   }
 }
 
-/* Text folds open in depth when its section arrives, and folds away when it leaves. */
+/*
+ * Arriving at the poster plays it like a kinetic type video: the first line is
+ * written across the whole screen, then each new line pushes the others up.
+ */
 @media (prefers-reduced-motion: no-preference) and (scripting: enabled) {
-  .poster-row,
-  .project-heading,
-  .project-list > li {
-    transition:
-      transform 620ms cubic-bezier(0.16, 1, 0.3, 1) calc(var(--order, 0) * 60ms),
-      opacity 120ms calc(var(--order, 0) * 60ms);
+  .poster-slot {
+    --start: calc(180ms + var(--order) * 270ms);
+    position: relative;
+    transition: flex-grow 480ms cubic-bezier(0.2, 1.25, 0.4, 1) var(--start);
   }
 
-  /* Neighbouring rows hinge on opposite edges, like a folded sheet. */
   .poster-row {
-    transform-origin: top;
+    clip-path: inset(-10% -2% -10% -1%);
+    transition: clip-path 430ms steps(19) var(--start);
   }
 
-  .poster-row:nth-child(even) {
-    transform-origin: bottom;
+  .poster-slot::after {
+    position: absolute;
+    inset: 0 auto 0 0;
+    width: 1.1vw;
+    background: var(--color-carnelian);
+    content: "";
+    opacity: 0;
+  }
+
+  .scroller[data-section="contact"] .poster-slot {
+    animation: swell 6s ease-in-out calc(2.4s + var(--order) * 600ms) infinite;
+  }
+
+  .scroller[data-section="contact"] .poster-slot::after {
+    animation: write-cursor 430ms steps(19) var(--start);
+  }
+
+  /* Holds until the section has rolled out of sight, then resets. */
+  .scroller:not([data-section="contact"]) .poster-slot:not(:first-child) {
+    flex-grow: 0;
+    transition: flex-grow 0s 700ms;
   }
 
   .scroller:not([data-section="contact"]) .poster-row {
-    transform: rotateX(-100deg);
-    opacity: 0;
+    clip-path: inset(-10% 101% -10% -1%);
+    transition: clip-path 0s 700ms;
   }
 
-  .scroller:not([data-section="contact"]) .poster-row:nth-child(even) {
-    transform: rotateX(100deg);
+  .project-title svg {
+    clip-path: inset(-20% -5% -20% -2%);
+    transition: clip-path 480ms steps(10) calc(160ms + var(--order, 0) * 140ms);
   }
 
-  .project-heading {
-    transform-origin: bottom left;
+  .hania-band {
+    --order: 1;
   }
 
-  /* Cards swing up one after another once their section arrives. */
-  .project-list > li {
-    transform-origin: bottom;
+  .arena-band {
+    --order: 2;
   }
 
-  .scroller:not([data-section="projects"]) .project-list > li {
-    transform: perspective(900px) translateY(20%) rotateX(-55deg);
-    opacity: 0;
+  .scroller:not([data-section="projects"]) .project-title svg {
+    clip-path: inset(-20% 102% -20% -2%);
+    transition: clip-path 0s 700ms;
+  }
+}
+
+@keyframes push-in {
+  from {
+    flex-grow: 0;
+  }
+}
+
+@keyframes swell {
+  0%,
+  24%,
+  100% {
+    flex-grow: calc(var(--weight) * var(--push));
   }
 
-  .scroller:not([data-section="projects"]) .project-heading {
-    transform: perspective(500px) rotateX(-90deg);
-    opacity: 0;
+  12% {
+    flex-grow: calc(var(--weight) * var(--push) * 1.8);
+  }
+}
+
+@keyframes write-cursor {
+  from {
+    left: 0;
+    opacity: 1;
+  }
+
+  to {
+    left: 100%;
+    opacity: 1;
+  }
+}
+
+@keyframes museum-walk {
+  to {
+    --room-turn: 360deg;
+  }
+}
+
+@keyframes stripes-run {
+  to {
+    transform: translateY(5px);
+  }
+}
+
+@keyframes outline-run {
+  to {
+    stroke-dashoffset: -104px;
+  }
+}
+
+@keyframes block-glow {
+  to {
+    fill: var(--color-faience);
   }
 }

@@ -13,8 +13,9 @@ pnpm dev
 
 - `src/content/portfolio.ts`: the name, projects, contact details and links
 - `public/Karim_Khaled_CV.pdf`: the CV behind the download button
-- `public/projects/`: a thumbnail (`<id>.webp`) and a hover preview (`<id>-clip.webp`) for each project
 - `src/components/section-scroller.tsx`: turns the wheel of full-screen sections
+- `src/components/project-scenes.tsx`: the small animated scene beside each project
+- `src/components/pushing-name.tsx`: the name, whose letters push each other
 - `src/components/poster.tsx`: the "Let's work together" poster
-- `src/components/particle-field.tsx`: the floating particles behind the page (2D canvas)
-- `src/components/section-trail.tsx`: the particle swarm that marks the current section in the progress bar
+- `src/components/wheel.tsx`: curls the page around the wheel, and draws its surface and the floating particles (2D canvas)
+- `src/lib/cylinder.ts`: the curve itself: how round the wheel is and how far it steps back

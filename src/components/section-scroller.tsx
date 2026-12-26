@@ -3,8 +3,7 @@
 import Lenis from "lenis";
 import "lenis/dist/lenis.css";
 import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
-import { ParticleField } from "./particle-field";
-import { SectionTrail } from "./section-trail";
+import { Wheel } from "./wheel";
 
 export type Section = {
   id: string;
@@ -21,7 +20,7 @@ const WHEEL_QUIET_MS = 90;
 const MOVE_ON_AFTER = 0.06;
 
 /**
- * Puts each section on one face of a wheel that turns as the page scrolls. The
+ * Puts each section on a wheel that turns as the page scrolls. The
  * wheel stays pinned to the screen; empty stops behind it give the scroll its
  * length. The mouse wheel, trackpad and keyboard always come to rest on a
  * section. Touch screens use native swiping.
@@ -53,11 +52,7 @@ export function SectionScroller({
       autoRaf: true,
     });
 
-    const faces = [...content.querySelectorAll<HTMLElement>(".panel")];
-    const turnWheel = () => {
-      const position = scroller.scrollTop / scroller.clientHeight;
-      faces.forEach((face, index) => face.style.setProperty("--offset", `${index - position}`));
-    };
+    const panels = [...content.querySelectorAll<HTMLElement>(".panel")];
 
     let height = scroller.clientHeight;
     let resting = 0;
@@ -65,7 +60,6 @@ export function SectionScroller({
       lenis.scrollTo(Math.min(Math.max(index, 0), count - 1) * height, { immediate });
 
     const trackSection = () => {
-      turnWheel();
       // While the window is resizing, the old position means nothing.
       if (scroller.clientHeight !== height) return;
       resting = Math.round(scroller.scrollTop / height);
@@ -106,9 +100,9 @@ export function SectionScroller({
     };
     addEventListener("keydown", onKeyDown);
 
-    // Tabbing to a link on another face has to turn the wheel to it.
+    // Tabbing to a link in another section has to turn the wheel to it.
     const onFocusIn = (event: FocusEvent) => {
-      const index = faces.findIndex((face) => face.contains(event.target as Node));
+      const index = panels.findIndex((panel) => panel.contains(event.target as Node));
       if (index !== -1) goTo(index);
     };
     content.addEventListener("focusin", onFocusIn);
@@ -145,52 +139,9 @@ export function SectionScroller({
             style={{ "--index": index } as CSSProperties}
           />
         ))}
-        <div className="wheel">
-          {sections.map((section, index) => (
-            <section
-              key={section.id}
-              aria-label={section.label}
-              className={`panel ${section.light ? "light" : ""}`}
-              style={{ "--offset": index } as CSSProperties}
-            >
-              <ParticleField sectionIndex={index} />
-              {section.content}
-            </section>
-          ))}
-        </div>
+        <Wheel sections={sections} />
       </main>
-      <div className={`overlay ${sections[current].light ? "light" : ""}`}>
-      {children}
-      <nav aria-label="Sections" className="section-rail">
-        <SectionTrail count={count} />
-        <ol className="relative flex h-full flex-col">
-          {sections.map((section, index) => (
-            <li key={section.id} className="min-h-0 flex-1">
-              <a
-                href={`#${section.id}`}
-                aria-current={index === current ? "true" : undefined}
-                className="section-link"
-              >
-                <span className="section-name max-md:sr-only">{section.label}</span>
-              </a>
-            </li>
-          ))}
-        </ol>
-        {/* Phones have no room beside the particles, so the name runs along the rail. */}
-        <p
-          key={current}
-          aria-hidden="true"
-          className="section-name-now md:hidden"
-          style={
-            current < count / 2
-              ? { top: `calc(${((current + 0.5) / count) * 100}% + 1.75rem)` }
-              : { bottom: `calc(${((count - current - 0.5) / count) * 100}% + 1.75rem)` }
-          }
-        >
-          {sections[current].label}
-        </p>
-      </nav>
-      </div>
+      <div className={`overlay ${sections[current].light ? "light" : ""}`}>{children}</div>
     </div>
   );
 }

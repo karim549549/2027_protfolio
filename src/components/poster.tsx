@@ -31,7 +31,7 @@ const WIDTH = 1000;
 const BLOCK_DEPTH = 7;
 
 /** One line of type stretched to fill its row exactly, like wood type on a poster. */
-function PosterRow({ row, order }: { row: Row; order: number }) {
+function PosterRow({ row }: { row: Row }) {
   // Average letter width in ems. `textLength` makes the fit exact.
   const letterWidth = row.wide ? 0.55 : 0.41;
   const fontSize = WIDTH / (row.text.length * letterWidth);
@@ -58,16 +58,18 @@ function PosterRow({ row, order }: { row: Row; order: number }) {
       viewBox={`0 0 ${WIDTH} ${height}`}
       preserveAspectRatio="none"
       className={`poster-row poster-${row.style} ${row.wide ? "poster-wide" : ""}`}
-      style={{ "--weight": row.weight, "--order": order } as CSSProperties}
     >
       {row.style === "stripes" && (
         <pattern id="poster-stripes" width="8" height="5" patternUnits="userSpaceOnUse">
-          <rect width="8" height="3" className="fill-sand" />
+          <g className="poster-stripe-lines">
+            <rect y="-5" width="8" height="3" />
+            <rect width="8" height="3" />
+          </g>
         </pattern>
       )}
       {row.style === "block" &&
-        Array.from({ length: BLOCK_DEPTH * 2 }, (_, step) =>
-          text(BLOCK_DEPTH - step * 0.5, "poster-block-side"),
+        Array.from({ length: BLOCK_DEPTH }, (_, step) =>
+          text(BLOCK_DEPTH - step, "poster-block-side"),
         )}
       {text(0)}
     </svg>
@@ -86,7 +88,14 @@ export function Poster() {
           className={`poster-sheet ${index === 0 ? "poster-sheet-wide" : "poster-sheet-tall"}`}
         >
           {rows.map((row, order) => (
-            <PosterRow key={row.style} row={row} order={order} />
+            <span
+              key={row.style}
+              data-rides-wheel
+              className="poster-slot"
+              style={{ "--weight": row.weight, "--order": order } as CSSProperties}
+            >
+              <PosterRow row={row} />
+            </span>
           ))}
         </span>
       ))}

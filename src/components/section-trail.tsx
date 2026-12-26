@@ -3,7 +3,6 @@
 import { useEffect, useRef } from "react";
 import { PARTICLE_COLORS } from "@/lib/particle-colors";
 
-type StreamDot = { x: number; speed: number; wave: number; spread: number; radius: number; color: string };
 type SwarmDot = {
   x: number;
   angle: number;
@@ -21,9 +20,9 @@ const between = (low: number, high: number) => low + Math.random() * (high - low
 const anyColor = () => PARTICLE_COLORS[Math.floor(Math.random() * PARTICLE_COLORS.length)];
 
 /**
- * Progress drawn as particles: a stream flows from the start of the page to the
- * current section and feeds a swarm circling it. Swarm dots chase the section at
- * different speeds, so moving stretches them into a comet.
+ * Marks the current section with a swarm of particles. Each one chases the
+ * section at its own speed, so moving stretches the swarm into a comet, and it
+ * bursts open when it reaches a new section.
  */
 export function SectionTrail({ count }: { count: number }) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
@@ -41,14 +40,14 @@ export function SectionTrail({ count }: { count: number }) {
     let last = performance.now();
     let previousHead = 0;
     let energy = 0;
-    let stream: StreamDot[] = [];
+    let section = 0;
+    let burst = 0;
     let swarm: SwarmDot[] = [];
 
     const readHead = () =>
-      ((scroller.scrollLeft / scroller.clientWidth + 0.5) / count) * width;
+      ((scroller.scrollTop / scroller.clientHeight + 0.5) / count) * width;
 
-    const dot = (x: number, y: number, radius: number, color: string, alpha: number) => {
-      context.globalAlpha = alpha;
+    const dot = (x: number, y: number, radius: number, color: string) => {
       context.fillStyle = color;
       context.beginPath();
       context.arc(x, y, radius, 0, Math.PI * 2);
@@ -65,27 +64,23 @@ export function SectionTrail({ count }: { count: number }) {
       const target = Math.min(speed / 500, 1);
       energy += (target - energy) * (1 - Math.exp(-delta * (target > energy ? 14 : 2.5)));
 
-      context.clearRect(0, 0, width, HEIGHT);
-
-      for (const particle of stream) {
-        particle.x += particle.speed * (1 + energy * 5) * delta;
-        if (particle.x > width) particle.x -= width;
-        if (particle.x > head) continue;
-        const nearHead = 1 - Math.min((head - particle.x) / 90, 1);
-        const sway = Math.sin(particle.x / 46 - now / 900 + particle.wave * 0.7);
-        const y = middle + (sway * 4 + particle.spread * (1 + energy * 1.6)) * (1 - nearHead * 0.6);
-        const fadeIn = Math.min(particle.x / 40, 1);
-        dot(particle.x, y, particle.radius, particle.color, (0.5 + nearHead * 0.4) * fadeIn);
+      const nearest = Math.round(scroller.scrollTop / scroller.clientHeight);
+      if (nearest !== section) {
+        section = nearest;
+        burst = still ? 0 : 1;
       }
+      burst *= Math.exp(-delta * 4.5);
+
+      context.clearRect(0, 0, width, HEIGHT);
 
       for (const particle of swarm) {
         particle.x = still
           ? head
           : particle.x + (head - particle.x) * (1 - Math.exp(-delta * particle.follow));
         particle.angle += particle.spin * (1 + energy * 2) * delta;
-        const x = particle.x + Math.cos(particle.angle) * particle.orbit;
-        const y = middle + Math.sin(particle.angle) * particle.orbit * 0.85;
-        dot(x, y, particle.radius, particle.color, 0.95);
+        const x = particle.x + Math.cos(particle.angle) * particle.orbit * (1 + burst * 2.4);
+        const y = middle + Math.sin(particle.angle) * particle.orbit * (0.85 + burst * 0.6);
+        dot(x, y, particle.radius, particle.color);
       }
 
       if (!still) frame = requestAnimationFrame(draw);
@@ -99,20 +94,12 @@ export function SectionTrail({ count }: { count: number }) {
       context.setTransform(ratio, 0, 0, ratio, 0, 0);
       previousHead = readHead();
 
-      stream = Array.from({ length: Math.round(width / 3.2) }, () => ({
-        x: Math.random() * width,
-        speed: between(16, 44),
-        wave: Math.random(),
-        spread: between(-4.5, 4.5),
-        radius: between(0.7, 1.7),
-        color: anyColor(),
-      }));
       swarm = Array.from({ length: SWARM_SIZE }, () => ({
         x: previousHead,
         angle: Math.random() * Math.PI * 2,
         spin: between(0.7, 2.2) * (Math.random() < 0.8 ? 1 : -1),
         orbit: between(9, 21),
-        follow: between(3.5, 16),
+        follow: between(7, 30),
         radius: between(0.9, 2.1),
         color: anyColor(),
       }));

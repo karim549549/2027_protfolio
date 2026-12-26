@@ -29,8 +29,8 @@ body {
 
 .scroller {
   height: 100svh;
-  overflow: auto hidden;
-  overscroll-behavior-x: none;
+  overflow: hidden auto;
+  overscroll-behavior-y: none;
   scrollbar-width: none;
 }
 
@@ -38,15 +38,14 @@ body {
 .panel {
   position: relative;
   display: flex;
-  flex: 0 0 100%;
-  height: 100%;
+  height: 100svh;
   overflow: hidden auto;
-  view-timeline: --panel inline;
+  view-timeline: --panel block;
 }
 
 @media (pointer: coarse) {
   .scroller {
-    scroll-snap-type: x mandatory;
+    scroll-snap-type: y mandatory;
   }
 
   .panel {
@@ -108,18 +107,63 @@ body {
   transform: translate(-50%, -50%);
   transition:
     transform 240ms cubic-bezier(0.16, 1, 0.3, 1),
-    background-color 240ms;
+    background-color 240ms,
+    opacity 160ms;
 }
 
-.section-link[data-passed]::before {
+/* Sections reveal themselves on arrival: a dot stays behind for each one
+   reached, and only the current one shows its name. */
+.section-link:not([data-reached])::before {
+  opacity: 0;
+  transform: translate(-50%, -50%) scale(0);
+}
+
+.section-link[data-reached]::before {
   background: var(--color-sand);
+}
+
+.section-name {
+  display: block;
+  clip-path: inset(0 50%);
+  opacity: 0;
+  transition:
+    clip-path 320ms cubic-bezier(0.16, 1, 0.3, 1),
+    opacity 160ms;
+}
+
+.section-link[aria-current] .section-name {
+  clip-path: inset(0);
+  opacity: 1;
+}
+
+/* Reaching for the bar shows every section, so any of them is one click away. */
+.section-bar:has(:focus-visible) .section-name {
+  clip-path: inset(0);
+  opacity: 1;
+}
+
+.section-bar:has(:focus-visible) .section-link:not([data-reached])::before {
+  opacity: 1;
+  transform: translate(-50%, -50%);
+}
+
+@media (hover: hover) {
+  .section-bar:hover .section-name {
+    clip-path: inset(0);
+    opacity: 1;
+  }
+
+  .section-bar:hover .section-link:not([data-reached])::before {
+    opacity: 1;
+    transform: translate(-50%, -50%);
+  }
 }
 
 .section-link:hover {
   color: var(--color-faience);
 }
 
-.section-link:hover::before {
+.section-bar .section-link:hover::before {
   background: var(--color-faience);
   transform: translate(-50%, -50%) scale(1.9);
 }
@@ -128,7 +172,7 @@ body {
   color: var(--color-paper);
 }
 
-.section-link[aria-current]::before {
+.section-bar .section-link[aria-current]::before {
   background: var(--color-paper);
   transform: translate(-50%, -50%) scale(1.5);
 }
@@ -186,23 +230,10 @@ body {
   }
 }
 
-/* Giant words that travel vertically, across the page's sideways movement. */
-.word-column {
-  position: absolute;
-  inset-block: 0;
-  left: max(3rem, calc(50% - 750px + 3rem));
-  overflow: hidden;
-  mask-image: linear-gradient(transparent, black 18%, black 68%, transparent 84%);
-}
-
-@media (width < 48rem) {
-  .word-column {
-    display: none;
-  }
-}
-
-.word-column-track span {
-  padding-block: 0.06em;
+/* Giant words that travel sideways, across the page's vertical movement. */
+.word-row {
+  display: flex;
+  width: max-content;
 }
 
 .text-link {
@@ -223,18 +254,28 @@ body {
   }
 }
 
+@keyframes wipe {
+  from {
+    clip-path: inset(0 50%);
+  }
+}
+
 @keyframes slide {
   to {
-    transform: translateY(-50%);
+    transform: translateX(-50%);
   }
 }
 
 @media (prefers-reduced-motion: no-preference) {
   .rise-on-load .letter {
-    animation: rise 900ms cubic-bezier(0.16, 1, 0.3, 1) calc(var(--order) * 45ms + 150ms) backwards;
+    animation: rise 520ms cubic-bezier(0.16, 1, 0.3, 1) calc(var(--order) * 18ms) backwards;
   }
 
-  .word-column-track {
+  .section-name-now {
+    animation: wipe 320ms cubic-bezier(0.16, 1, 0.3, 1);
+  }
+
+  .word-row {
     animation: slide 26s linear infinite;
   }
 
@@ -243,7 +284,7 @@ body {
     .rise-on-scroll .letter {
       animation: rise linear backwards;
       animation-timeline: --panel;
-      animation-range: entry calc(35% + var(--order) * 1.5%) entry calc(68% + var(--order) * 1.8%);
+      animation-range: entry calc(20% + var(--order) * 1.5%) entry calc(50% + var(--order) * 1.8%);
     }
 
   }

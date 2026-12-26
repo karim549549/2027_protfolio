@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
 import { DisplayHeading } from "@/components/display-heading";
-import { HorizontalScroller, type Section } from "@/components/horizontal-scroller";
 import { ParticleField } from "@/components/particle-field";
+import { SectionScroller, type Section } from "@/components/section-scroller";
 import { history, platformWork, profile, projects, skills } from "@/content/portfolio";
 
 const sections: Section[] = [
@@ -15,7 +15,7 @@ const sections: Section[] = [
   { id: "contact", label: "Contact" },
 ];
 
-/** One screen of the horizontal page. Its content is sized to fit without scrolling down. */
+/** One full screen of the page. Its content is sized to fit without scrolling down. */
 function Panel({
   id,
   className = "",
@@ -64,10 +64,10 @@ export default function Home() {
   const contactEmail = process.env.CONTACT_EMAIL;
 
   return (
-    <HorizontalScroller sections={sections}>
+    <SectionScroller sections={sections}>
       <ParticleField />
 
-      <main className="relative z-[1] flex h-full">
+      <main className="relative z-[1]">
         <Panel id="karim" className="hero">
             <DisplayHeading
               as="h1"
@@ -140,33 +140,28 @@ export default function Home() {
           ))}
 
         <Panel id="skills">
-          <div aria-hidden="true" className="word-column display">
-            <div className="word-column-track">
+          <h2 className="sr-only">Skills</h2>
+          <div aria-hidden="true" className="max-md:hidden">
+            <div className="word-row display">
               {[0, 1].map((copy) => (
-                <div key={copy}>
-                  {["Queues", "Services", "Agents", "Data"].map((word, index) => (
-                    <span key={word} className={`block ${index % 2 ? "outlined" : ""}`}>
-                      {word}
-                    </span>
-                  ))}
-                </div>
+                <span key={copy} className="flex">
+                  <span className="pr-[0.3em]">Queues</span>
+                  <span className="outlined pr-[0.3em]">Services</span>
+                  <span className="pr-[0.3em]">Agents</span>
+                  <span className="outlined pr-[0.3em]">Data</span>
+                </span>
               ))}
             </div>
           </div>
-          <div className="relative md:ml-auto md:w-1/2">
-            <h2 className="sr-only">Skills</h2>
-            <div className="grid gap-5 sm:grid-cols-2 md:gap-x-12 md:gap-y-10">
-              {skills.map((group) => (
-                <div key={group.area}>
-                  <h3 className="border-b border-line pb-2 text-xl font-bold md:pb-3 md:text-2xl">
-                    {group.area}
-                  </h3>
-                  <p className="mt-2 leading-snug text-muted md:mt-3 md:text-lg md:leading-normal">
-                    {group.items.join(", ")}
-                  </p>
-                </div>
-              ))}
-            </div>
+          <div className="grid gap-5 sm:grid-cols-2 md:mt-12 md:gap-10 lg:grid-cols-4">
+            {skills.map((group) => (
+              <div key={group.area}>
+                <h3 className="border-b border-line pb-2 text-xl font-bold md:pb-3 md:text-2xl">{group.area}</h3>
+                <p className="mt-2 leading-snug text-muted md:mt-3 md:text-xl md:leading-relaxed">
+                  {group.items.join(", ")}
+                </p>
+              </div>
+            ))}
           </div>
         </Panel>
 
@@ -204,6 +199,6 @@ export default function Home() {
           </ul>
         </Scene>
       </main>
-    </HorizontalScroller>
+    </SectionScroller>
   );
 }

@@ -9,16 +9,15 @@ export type Section = { id: string; label: string };
 
 const NEXT_KEYS = ["ArrowRight", "ArrowDown", "PageDown", " "];
 const PREVIOUS_KEYS = ["ArrowLeft", "ArrowUp", "PageUp"];
-const WHEEL_QUIET_MS = 140;
+const WHEEL_QUIET_MS = 90;
 /** Share of a panel the wheel must cover before the page moves on. */
 const MOVE_ON_AFTER = 0.06;
 
 /**
- * Shows one full-screen panel per section, side by side. The mouse wheel,
- * trackpad and keyboard move sideways and always come to rest on a panel.
- * Touch screens use native swiping.
+ * Stacks one full-screen panel per section. The mouse wheel, trackpad and
+ * keyboard always come to rest on a panel. Touch screens use native swiping.
  */
-export function HorizontalScroller({
+export function SectionScroller({
   sections,
   children,
 }: {
@@ -27,6 +26,7 @@ export function HorizontalScroller({
 }) {
   const scrollerRef = useRef<HTMLDivElement>(null);
   const [current, setCurrent] = useState(0);
+  const [furthest, setFurthest] = useState(0);
   const count = sections.length;
 
   useEffect(() => {
@@ -37,24 +37,24 @@ export function HorizontalScroller({
     const lenis = new Lenis({
       wrapper: scroller,
       content,
-      orientation: "horizontal",
-      gestureOrientation: "both",
       wheelMultiplier: 1.6,
+      lerp: 0.17,
       allowNestedScroll: true,
       anchors: true,
       autoRaf: true,
     });
 
-    let width = scroller.clientWidth;
+    let height = scroller.clientHeight;
     let resting = 0;
     const goTo = (index: number, immediate = false) =>
-      lenis.scrollTo(Math.min(Math.max(index, 0), count - 1) * width, { immediate });
+      lenis.scrollTo(Math.min(Math.max(index, 0), count - 1) * height, { immediate });
 
     const trackSection = () => {
       // While the window is resizing, the old position means nothing.
-      if (scroller.clientWidth !== width) return;
-      resting = Math.round(scroller.scrollLeft / width);
+      if (scroller.clientHeight !== height) return;
+      resting = Math.round(scroller.scrollTop / height);
       setCurrent(resting);
+      setFurthest((reached) => Math.max(reached, resting));
     };
     trackSection();
     scroller.addEventListener("scroll", trackSection, { passive: true });
@@ -64,10 +64,10 @@ export function HorizontalScroller({
     const onWheel = (event: WheelEvent) => {
       if (event.ctrlKey) return;
       if (wheelTimer) clearTimeout(wheelTimer);
-      else wheelStart = Math.round(lenis.targetScroll / width);
+      else wheelStart = Math.round(lenis.targetScroll / height);
       wheelTimer = window.setTimeout(() => {
         wheelTimer = 0;
-        const position = lenis.targetScroll / width;
+        const position = lenis.targetScroll / height;
         const moved = position - wheelStart;
         if (Math.abs(moved) < MOVE_ON_AFTER) goTo(wheelStart);
         else goTo(moved > 0 ? Math.ceil(position - MOVE_ON_AFTER) : Math.floor(position + MOVE_ON_AFTER));
@@ -78,7 +78,7 @@ export function HorizontalScroller({
 
     const onKeyDown = (event: KeyboardEvent) => {
       if (event.defaultPrevented || event.ctrlKey || event.altKey || event.metaKey) return;
-      const target = Math.round(lenis.targetScroll / width);
+      const target = Math.round(lenis.targetScroll / height);
       let destination: number;
       if (event.key === "Home") destination = 0;
       else if (event.key === "End") destination = count - 1;
@@ -92,9 +92,9 @@ export function HorizontalScroller({
     addEventListener("keydown", onKeyDown);
 
     const resizeObserver = new ResizeObserver(() => {
-      if (scroller.clientWidth === width) return;
+      if (scroller.clientHeight === height) return;
       const keep = resting;
-      width = scroller.clientWidth;
+      height = scroller.clientHeight;
       lenis.resize();
       goTo(keep, true);
       trackSection();
@@ -122,15 +122,15 @@ export function HorizontalScroller({
               <a
                 href={`#${section.id}`}
                 aria-current={index === current ? "true" : undefined}
-                data-passed={index < current || undefined}
+                data-reached={index <= furthest || undefined}
                 className="section-link"
               >
-                <span className="max-lg:sr-only">{section.label}</span>
+                <span className="section-name max-lg:sr-only">{section.label}</span>
               </a>
             </li>
           ))}
         </ol>
-        <p aria-hidden="true" className="pb-4 text-center text-base font-semibold lg:hidden">
+        <p key={current} aria-hidden="true" className="section-name-now pb-4 text-center text-base font-semibold lg:hidden">
           {sections[current].label}
         </p>
       </nav>

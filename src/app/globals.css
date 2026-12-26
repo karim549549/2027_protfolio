@@ -54,132 +54,78 @@ body {
   }
 }
 
-.section-bar {
+/* Runs down the right edge. Only the current section's particles and name show. */
+.section-rail {
   position: fixed;
-  inset: auto 0 0;
+  inset: 8svh 0 8svh auto;
   z-index: 10;
-  padding-inline: 1.5rem;
-  padding-bottom: env(safe-area-inset-bottom);
-  background: linear-gradient(to top, var(--color-ground) 60%, transparent);
-}
-
-@media (width >= 48rem) {
-  .section-bar {
-    padding-inline: 3rem;
-  }
+  width: 2.75rem;
 }
 
 .section-trail {
   position: absolute;
-  inset: 0 1.5rem auto;
-  width: calc(100% - 3rem);
+  inset-block: 0;
+  right: -10px;
+  height: 100%;
 }
 
-@media (width >= 48rem) {
-  .section-trail {
-    inset-inline: 3rem;
-    width: calc(100% - 6rem);
-  }
-}
-
-/* The dot sits on the trail's centre line, 2rem from the top. */
 .section-link {
-  position: relative;
-  display: block;
-  padding-top: 4rem;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  height: 100%;
   color: var(--color-muted);
   font-size: 1.0625rem;
   font-weight: 600;
-  text-align: center;
   white-space: nowrap;
   transition: color 160ms;
-}
-
-.section-link::before {
-  content: "";
-  position: absolute;
-  top: 2rem;
-  left: 50%;
-  width: 7px;
-  height: 7px;
-  border-radius: 50%;
-  background: var(--color-muted);
-  transform: translate(-50%, -50%);
-  transition:
-    transform 240ms cubic-bezier(0.16, 1, 0.3, 1),
-    background-color 240ms,
-    opacity 160ms;
-}
-
-/* Sections reveal themselves on arrival: a dot stays behind for each one
-   reached, and only the current one shows its name. */
-.section-link:not([data-reached])::before {
-  opacity: 0;
-  transform: translate(-50%, -50%) scale(0);
-}
-
-.section-link[data-reached]::before {
-  background: var(--color-sand);
-}
-
-.section-name {
-  display: block;
-  clip-path: inset(0 50%);
-  opacity: 0;
-  transition:
-    clip-path 320ms cubic-bezier(0.16, 1, 0.3, 1),
-    opacity 160ms;
-}
-
-.section-link[aria-current] .section-name {
-  clip-path: inset(0);
-  opacity: 1;
-}
-
-/* Reaching for the bar shows every section, so any of them is one click away. */
-.section-bar:has(:focus-visible) .section-name {
-  clip-path: inset(0);
-  opacity: 1;
-}
-
-.section-bar:has(:focus-visible) .section-link:not([data-reached])::before {
-  opacity: 1;
-  transform: translate(-50%, -50%);
-}
-
-@media (hover: hover) {
-  .section-bar:hover .section-name {
-    clip-path: inset(0);
-    opacity: 1;
-  }
-
-  .section-bar:hover .section-link:not([data-reached])::before {
-    opacity: 1;
-    transform: translate(-50%, -50%);
-  }
 }
 
 .section-link:hover {
   color: var(--color-faience);
 }
 
-.section-bar .section-link:hover::before {
-  background: var(--color-faience);
-  transform: translate(-50%, -50%) scale(1.9);
-}
-
 .section-link[aria-current] {
   color: var(--color-paper);
 }
 
-.section-bar .section-link[aria-current]::before {
-  background: var(--color-paper);
-  transform: translate(-50%, -50%) scale(1.5);
+.section-name-now {
+  position: absolute;
+  right: 0.6rem;
+  font-size: 0.9375rem;
+  font-weight: 600;
+  line-height: 1.6;
+  writing-mode: vertical-rl;
+  pointer-events: none;
 }
 
-@media (width >= 64rem) {
+@media (width >= 48rem) {
+  .section-rail {
+    width: 11rem;
+  }
+
+  .section-trail {
+    right: 0.75rem;
+  }
+
   .section-link {
-    padding-bottom: 1.25rem;
+    padding-right: 5.25rem;
+  }
+
+  .section-name {
+    clip-path: inset(0 0 0 100%);
+    opacity: 0;
+    transition:
+      clip-path 320ms cubic-bezier(0.16, 1, 0.3, 1),
+      opacity 160ms;
+  }
+
+  /* Reaching for the rail lists every section, so any of them is one click away. */
+  .section-link[aria-current] .section-name,
+  .section-rail:hover .section-name,
+  .section-rail:has(:focus-visible) .section-name {
+    clip-path: inset(0);
+    opacity: 1;
   }
 }
 
@@ -192,8 +138,11 @@ body {
   text-transform: uppercase;
 }
 
+/* The whole name on one line, across the screen. */
 .hero .display {
-  font-size: clamp(6rem, min(33vw, 38svh), 30rem);
+  display: flex;
+  gap: 0.2em;
+  font-size: min(19vw, 60svh);
 }
 
 .display-line {
@@ -214,26 +163,74 @@ body {
   display: inline-block;
 }
 
-.statement {
-  max-width: 26ch;
+.project-heading {
   font-family: var(--font-display);
-  font-size: clamp(2.25rem, min(11.5vw, 10.5svh), 6rem);
+  font-size: clamp(2.25rem, min(5vw, 8svh), 4.5rem);
   font-weight: 700;
   line-height: 1;
   text-wrap: balance;
 }
 
-/* Small phones: scale everything down a little so each panel still fits. */
-@media (width < 48rem) and (height < 40.5rem) {
-  html {
-    font-size: 87.5%;
+/* Phones get one row of cards to swipe through; screens with room get a grid. */
+.project-list {
+  display: flex;
+  gap: 1rem;
+  margin-top: 1.75rem;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
+}
+
+.project-list > li {
+  flex: 0 0 min(88%, (100svh - 14rem) * 16 / 9);
+  scroll-snap-align: start;
+}
+
+@media (width >= 48rem) and (height >= 60rem), (width >= 64rem) and (height >= 34rem) {
+  .project-list {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 1.5rem;
+    overflow: visible;
   }
 }
 
-/* Giant words that travel sideways, across the page's vertical movement. */
-.word-row {
-  display: flex;
-  width: max-content;
+@media (width >= 64rem) and (height >= 34rem) {
+  .project-list {
+    grid-template-columns: repeat(3, 1fr);
+  }
+
+  /* Two rows of 16:9 thumbnails, never taller than the screen. */
+  .project-section {
+    max-width: calc((100svh - 21.5rem) / 2 * 16 / 9 * 3 + 3rem);
+  }
+}
+
+.project-card {
+  display: block;
+}
+
+.project-thumbnail {
+  position: relative;
+  display: block;
+  aspect-ratio: 16 / 9;
+  overflow: hidden;
+  border-radius: 10px;
+  background: var(--color-line);
+  outline: 2px solid transparent;
+  outline-offset: 3px;
+  transition: outline-color 160ms;
+}
+
+.project-card:hover .project-thumbnail {
+  outline-color: var(--color-faience);
+}
+
+/* Short screens: scale everything down a little so each panel still fits. */
+@media (height < 40.5rem) {
+  html {
+    font-size: 87.5%;
+  }
 }
 
 .text-link {
@@ -256,13 +253,7 @@ body {
 
 @keyframes wipe {
   from {
-    clip-path: inset(0 50%);
-  }
-}
-
-@keyframes slide {
-  to {
-    transform: translateX(-50%);
+    clip-path: inset(0 0 100%);
   }
 }
 
@@ -273,10 +264,6 @@ body {
 
   .section-name-now {
     animation: wipe 320ms cubic-bezier(0.16, 1, 0.3, 1);
-  }
-
-  .word-row {
-    animation: slide 26s linear infinite;
   }
 
   /* Driven by scroll position; browsers without support show the text as is. */

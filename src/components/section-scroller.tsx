@@ -26,7 +26,6 @@ export function SectionScroller({
 }) {
   const scrollerRef = useRef<HTMLDivElement>(null);
   const [current, setCurrent] = useState(0);
-  const [furthest, setFurthest] = useState(0);
   const count = sections.length;
 
   useEffect(() => {
@@ -54,7 +53,6 @@ export function SectionScroller({
       if (scroller.clientHeight !== height) return;
       resting = Math.round(scroller.scrollTop / height);
       setCurrent(resting);
-      setFurthest((reached) => Math.max(reached, resting));
     };
     trackSection();
     scroller.addEventListener("scroll", trackSection, { passive: true });
@@ -91,6 +89,14 @@ export function SectionScroller({
     };
     addEventListener("keydown", onKeyDown);
 
+    // Tabbing to a link in another panel scrolls only far enough to show the link.
+    const panels = [...content.children];
+    const onFocusIn = (event: FocusEvent) => {
+      const index = panels.findIndex((panel) => panel.contains(event.target as Node));
+      if (index !== -1) goTo(index);
+    };
+    content.addEventListener("focusin", onFocusIn);
+
     const resizeObserver = new ResizeObserver(() => {
       if (scroller.clientHeight === height) return;
       const keep = resting;
@@ -106,6 +112,7 @@ export function SectionScroller({
       scroller.removeEventListener("scroll", trackSection);
       scroller.removeEventListener("wheel", onWheel, { capture: true });
       removeEventListener("keydown", onKeyDown);
+      content.removeEventListener("focusin", onFocusIn);
       resizeObserver.disconnect();
       lenis.destroy();
     };
@@ -114,23 +121,32 @@ export function SectionScroller({
   return (
     <div ref={scrollerRef} id="scroller" className="scroller">
       {children}
-      <nav aria-label="Sections" className="section-bar">
+      <nav aria-label="Sections" className="section-rail">
         <SectionTrail count={count} />
-        <ol className="relative flex">
+        <ol className="relative flex h-full flex-col">
           {sections.map((section, index) => (
-            <li key={section.id} className="min-w-0 flex-1">
+            <li key={section.id} className="min-h-0 flex-1">
               <a
                 href={`#${section.id}`}
                 aria-current={index === current ? "true" : undefined}
-                data-reached={index <= furthest || undefined}
                 className="section-link"
               >
-                <span className="section-name max-lg:sr-only">{section.label}</span>
+                <span className="section-name max-md:sr-only">{section.label}</span>
               </a>
             </li>
           ))}
         </ol>
-        <p key={current} aria-hidden="true" className="section-name-now pb-4 text-center text-base font-semibold lg:hidden">
+        {/* Phones have no room beside the particles, so the name runs along the rail. */}
+        <p
+          key={current}
+          aria-hidden="true"
+          className="section-name-now md:hidden"
+          style={
+            current < count / 2
+              ? { top: `calc(${((current + 0.5) / count) * 100}% + 1.75rem)` }
+              : { bottom: `calc(${((count - current - 0.5) / count) * 100}% + 1.75rem)` }
+          }
+        >
           {sections[current].label}
         </p>
       </nav>

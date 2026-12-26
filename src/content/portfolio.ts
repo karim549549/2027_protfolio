@@ -1,97 +1,54 @@
 export const profile = {
   firstName: "Karim",
   lastName: "Khaled",
-  intro:
+  description:
     "Software engineer in Cairo. I build backend systems that stay up while they change, and AI agents that take on real engineering work.",
-  statement:
-    "At Digitas I helped refactor a live employment platform serving about 500,000 people, and kept shipping features while we did it.",
   github: "https://github.com/karim549549",
 };
 
-export const platformWork = [
-  {
-    title: "Permissions",
-    text: "Redesigned cross-service access into one capability-based system that every service shares.",
-  },
-  {
-    title: "Notifications",
-    text: "Rebuilt notifications across every service and retired the legacy scheduler behind them.",
-  },
-  {
-    title: "Report exports",
-    text: "Built and extended asynchronous exports for about 14 Arabic and English report types, queued in RabbitMQ and streamed to S3.",
-  },
-];
-
-export const projects: {
+export type Project = {
+  /** Also names the images: `/projects/<id>.webp` and `/projects/<id>-clip.webp`. */
   id: string;
-  /** Short name for the section bar. */
-  label: string;
   name: string;
   summary: string;
-  detail: string;
-  stack: string[];
-  links: { label: string; href: string }[];
-}[] = [
+  href: string;
+};
+
+export const projects: Project[] = [
   {
-    id: "notifications",
-    label: "Notifications",
-    name: "Notification Service",
-    summary: "One event in, the right message out to every audience and channel.",
-    detail:
-      "Delayed retries, a dead-letter queue and duplicate-safe intake. I wrote it twice, in NestJS and in Go, from one shared specification, with PostgreSQL as the delivery queue.",
-    stack: ["NestJS", "Go", "PostgreSQL", "RabbitMQ", "Docker"],
-    links: [
-      { label: "View the code", href: "https://github.com/karim549549/NOTIFICATION-MS" },
-      {
-        label: "Read the article",
-        href: "https://dev.to/karimkhaled/a-notification-service-is-not-an-sdk-ic1",
-      },
-    ],
+    id: "museum",
+    name: "The Museum",
+    summary: "A 3D gallery you walk through, for Hania Tarek",
+    href: "https://museum-sigma-five.vercel.app",
+  },
+  {
+    id: "hania",
+    name: "Hania Tarek",
+    summary: "Portfolio for fashion moodboards and creative direction",
+    href: "https://portfolio-v2-rho-taupe.vercel.app",
   },
   {
     id: "devs-arena",
-    label: "Devs Arena",
     name: "Devs Arena",
-    summary: "Timed coding challenges, solo or in teams, with a public leaderboard.",
-    detail:
-      "Judging is AI-assisted. Companies can sponsor a challenge and evaluate candidates on real work instead of resumes.",
-    stack: ["Next.js", "Prisma", "PostgreSQL"],
-    links: [{ label: "Visit the site", href: "https://magazine-mauve.vercel.app" }],
+    summary: "Team hackathons and timed coding challenges",
+    href: "https://magazine-mauve.vercel.app",
   },
   {
-    id: "shoflak",
-    label: "Shoflak",
-    name: "Shoflak Sha2a",
-    summary: "Turns messy real-estate posts into listings you can search.",
-    detail:
-      "A pipeline that reads unstructured Arabic and English posts and extracts price, size, location and payment plan, even when no two posts look alike.",
-    stack: ["Python", "Playwright", "Google Gemini", "FastAPI"],
-    links: [],
-  },
-];
-
-export const skills = [
-  {
-    area: "Backend",
-    items: ["TypeScript", "Node.js", "NestJS", "Python", "FastAPI", "C# and .NET", "GraphQL", "WebSockets"],
+    id: "gitgraph",
+    name: "GitGraph",
+    summary: "Turns a Git repository into an interactive graph",
+    href: "https://git-graph-seven.vercel.app",
   },
   {
-    area: "Data and messaging",
-    items: ["PostgreSQL", "Redis", "MongoDB", "RabbitMQ", "BullMQ", "TypeORM", "Prisma"],
+    id: "schema",
+    name: "Schema Designer",
+    summary: "Lays out database tables and how they connect",
+    href: "https://db-blue-rho.vercel.app",
   },
   {
-    area: "AI and frontend",
-    items: ["Multi-agent systems", "MCP servers", "LLM APIs", "React", "Next.js", "Playwright"],
+    id: "global-business-gate",
+    name: "Global Business Gate",
+    summary: "Company formation site in English and Arabic",
+    href: "https://global-business-gate.vercel.app",
   },
-  {
-    area: "Cloud and operations",
-    items: ["AWS", "Azure", "Docker", "OpenTelemetry", "Sentry"],
-  },
-];
-
-export const history = [
-  { when: "Since Sep 2025", what: "Software Engineer", where: "Digitas, Publicis Groupe" },
-  { when: "2025", what: "BSc Computer Science, AI major", where: "Helwan University" },
-  { when: "Summer 2023", what: "Software Engineering Intern", where: "PGESCO" },
 ];

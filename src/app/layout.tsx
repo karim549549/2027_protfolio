@@ -11,7 +11,7 @@ const sofiaCondensed = Sofia_Sans_Extra_Condensed({
 
 export const metadata: Metadata = {
   title: `${profile.firstName} ${profile.lastName}, software engineer`,
-  description: profile.intro,
+  description: profile.description,
 };
 
 export const viewport: Viewport = { themeColor: "#000000", colorScheme: "dark" };

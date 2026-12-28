@@ -1,6 +1,10 @@
-# 2027_protfolio
+# The Wheel
 
 Karim Khaled's 2027 portfolio: full-screen sections of large type on a turning 3D wheel, over floating particles.
+
+**[Spin it](https://2027-protfolio.vercel.app)**
+
+![The portfolio turning on its wheel](docs/preview.webp)
 
 ## Run it
 
